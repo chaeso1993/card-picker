@@ -4,6 +4,7 @@ window.DEFAULT_DATA = {
   version: 1,
   settings: { fuelPrice: 1700 },
   cats: [
+    { id: 'food', name: '식당' },
     { id: 'shop', name: '온라인쇼핑' },
     { id: 'deliv', name: '배달' },
     { id: 'cafe', name: '카페' },

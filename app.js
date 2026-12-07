@@ -16,6 +16,18 @@ function load() {
   return clone(window.DEFAULT_DATA);
 }
 let D = load();
+// 앱 업데이트로 새 업종이 생기면, 저장된 데이터에도 같은 자리에 넣어준다 (사용자가 바꾼 내용은 유지).
+function migrate() {
+  let added = false;
+  window.DEFAULT_DATA.cats.forEach((c, i) => {
+    if (D.cats.some(x => x.id === c.id)) return;
+    const prev = window.DEFAULT_DATA.cats[i - 1];
+    const at = prev ? D.cats.findIndex(x => x.id === prev.id) + 1 : 0;
+    D.cats.splice(at, 0, clone(c)); added = true;
+  });
+  if (added) store.set(KEY, JSON.stringify(D));
+}
+migrate();
 const imgs = {};
 for (const c of D.cards) imgs[c.id] = store.get(IMG(c.id)) || '';
 function save() { if (!store.set(KEY, JSON.stringify(D))) toast('저장 공간이 부족해요'); }
@@ -145,7 +157,7 @@ function rec() {
   <div class="q">${seg('reg', ['dom', '국내'], ['ovs', '해외'])}</div>
   <div class="q"><label for="qs">가맹점 검색 또는 업종</label><input id="qs" class="search" type="search" placeholder="예: 쿠팡, 스타벅스, CU" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search">
   ${q ? '' : `<div class="chips">${shown.map(c => `<button data-k="c" data-v="${esc(c.id)}" aria-pressed="${S.c === c.id}">${esc(c.name)}</button>`).join('')}</div>`}
-  ${q || S.c ? `<div class="subpick"><div class="subh">${q ? '검색 결과' : esc(catName(S.c)) + ' 가맹점'} <span>선택</span></div><div class="chips sub">${found.map(x => `<button data-k="m" data-v="${esc(x.id)}" aria-pressed="${S.m === x.id}">${esc(x.name)}</button>`).join('') || '<span class="tag">검색 결과가 없어요. 업종만 골라도 돼요</span>'}</div></div>` : ''}</div>
+  ${q || (S.c && found.length) ? `<div class="subpick"><div class="subh">${q ? '검색 결과' : esc(catName(S.c)) + ' 가맹점'} <span>선택</span></div><div class="chips sub">${found.map(x => `<button data-k="m" data-v="${esc(x.id)}" aria-pressed="${S.m === x.id}">${esc(x.name)}</button>`).join('') || '<span class="tag">검색 결과가 없어요. 업종만 골라도 돼요</span>'}</div></div>` : ''}</div>
   <div class="q"><span class="qh">결제수단</span><div class="chips">${pays.map(([v, t]) => `<button data-k="pay" data-v="${v}" aria-pressed="${S.pay === v}">${t}</button>`).join('')}</div></div>
   <div class="q"><label for="amt">금액</label><div class="amtbox"><input id="amt" inputmode="numeric" value="${S.amt ? S.amt.toLocaleString('ko-KR') : ''}" placeholder="0" autocomplete="off"><span>원</span></div>
   <div class="chips quick">${[5000, 10000, 30000, 50000, 100000].map(v => `<button data-k="amt" data-v="${v}" aria-pressed="${S.amt === v}">${v >= 10000 ? v / 10000 + '만' : v / 1000 + '천'}</button>`).join('')}</div></div>`;
@@ -495,7 +507,7 @@ function importData(file) {
     try {
       const j = JSON.parse(fr.result);
       if (!j || j.app !== 'card-picker' || !j.data || !Array.isArray(j.data.cards)) throw new Error('형식');
-      D = j.data; save();
+      D = j.data; migrate(); save();
       for (const k of Object.keys(imgs)) { imgs[k] = ''; store.del(IMG(k)); }
       for (const [k, v] of Object.entries(j.images || {})) if (typeof v === 'string' && /^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(v)) { imgs[k] = v; store.set(IMG(k), v); }
       toast('백업을 불러왔어요'); render();
