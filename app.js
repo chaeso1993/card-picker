@@ -22,7 +22,7 @@ function save() { if (!store.set(KEY, JSON.stringify(D))) toast('저장 공간�
 
 /* ---------- 상태 ---------- */
 const PAYS = [['card', '실물카드'], ['apple', '애플페이'], ['naver', '네이버페이']];
-const INIT = { p: 'pub', ch: 'on', reg: 'dom', m: '', c: '', pay: 'card', amt: 0, q: '' };
+const INIT = { p: 'pub', ch: 'off', reg: 'dom', m: '', c: '', pay: 'card', amt: 0, q: '' };
 const S = { tab: 'rec', shown: false, changed: false, anim: false, draft: null, confirm: '', ...INIT };
 const today = () => new Date();
 const monthKey = () => { const d = today(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
