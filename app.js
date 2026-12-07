@@ -19,6 +19,7 @@ let D = load();
 // 앱 업데이트로 새 업종이 생기면, 저장된 데이터에도 같은 자리에 넣어준다 (사용자가 바꾼 내용은 유지).
 function migrate() {
   let added = false;
+  if (!Array.isArray(D.favs)) { D.favs = []; added = true; }
   window.DEFAULT_DATA.cats.forEach((c, i) => {
     if (D.cats.some(x => x.id === c.id)) return;
     const prev = window.DEFAULT_DATA.cats[i - 1];
@@ -108,14 +109,30 @@ function summary() {
   return [S.p === 'pub' ? '가족공금' : '개인용돈', S.ch === 'off' ? '오프라인' : '온라인', S.reg === 'dom' ? '국내' : '해외', place, (PAYS.find(x => x[0] === S.pay) || [])[1], S.amt ? won(S.amt) : ''].filter(Boolean).join(' · ');
 }
 
+// 자주 쓰는 조건: 사용자가 직접 저장한 조합만 남긴다 (결제 기록은 저장하지 않음).
+const FAVK = ['p', 'ch', 'reg', 'm', 'c', 'pay'];
+const sameFav = f => FAVK.every(k => (f[k] || '') === (S[k] || ''));
+const curFav = () => D.favs.find(sameFav);
+function favLabel(f) {
+  const m = merch(f.m);
+  const bits = [m ? m.name : catName(f.c) || '업종 미선택'];
+  if (f.p === 'own') bits.push('용돈');
+  if (f.ch === 'on') bits.push('온라인');
+  if (f.reg === 'ovs') bits.push('해외');
+  if (f.pay !== 'card') bits.push((PAYS.find(x => x[0] === f.pay) || [])[1]);
+  return bits.filter(Boolean).join(' · ');
+}
+
 /* ---------- 추천 화면 ---------- */
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.4l-5.1 2.9 1.1-5.8-4.3-4 5.8-.7z"/></svg>';
+const rnd = (n, c) => `<span class="rnd" style="--lc:${cssColor(c.color)}" aria-hidden="true">${n}</span>`;
 function result() {
   const amt = S.amt || 10000;
   const all = D.cards.filter(c => c.purpose === S.p).map(c => evalCard(c, amt));
   const ok = all.filter(x => !x.out).sort((a, b) => b.v - a.v || (a.c.fee || 0) - (b.c.fee || 0));
   const out = all.filter(x => x.out);
   const top = ok[0];
-  let h = '';
+  let h = '<section class="res" aria-label="추천 결과">';
   if (top) {
     const c = top.c, img = !!imgs[c.id], fg = img ? '#fff' : c.dark ? '#111' : '#fff';
     let line;
@@ -128,44 +145,56 @@ function result() {
     if (c.warn && top.r) tags.push(`<span class="tag w">${esc(c.warn)}</span>`);
     for (const n of top.notes) tags.push(`<span class="tag w">${esc(n)}</span>`);
     if (!S.amt) tags.push('<span class="tag">금액 미입력이라 1만 원 기준</span>');
-    h += `<div class="hero ${img ? 'photo' : 'drawn'} ${S.anim ? 'reveal' : ''}" style="${face(c)};color:${fg}" role="img" aria-label="추천 1위 ${esc(c.bank + ' ' + c.name)}, 혜택 ${won(Math.max(top.v, 0))}">
-      <div class="top">${img ? '' : `<div><div class="bank">${esc(c.bank)}</div><div class="name">${esc(c.name)}</div></div>`}<span class="rank">추천 1위</span></div>
-      <div class="chipico"></div><div class="amt">${top.v > 0 ? won(top.v) : '0원'}<small>${top.v > 0 ? '혜택' : ''}</small></div></div>`;
-    h += `<p class="why">${img ? `<b>${esc(c.bank)} ${esc(c.name)}</b><br>` : ''}<span class="muted">${esc(summary())}</span><br>${line}</p>`;
+    h += `<div class="hero ${img ? 'photo' : 'drawn'} ${S.anim ? 'reveal' : ''}" style="${face(c)};color:${fg}" role="img" aria-label="추천 1위 ${esc(c.bank + ' ' + c.name)} 카드">
+      <div class="top">${img ? '' : `<span class="bank">${esc(c.bank)}</span>`}<span class="rnd one" aria-hidden="true">1</span></div>
+      ${img ? '' : '<div class="chipico"></div>'}</div>
+    <div class="who"><div class="id"><div class="bank">${esc(c.bank)}</div><h2 class="nm">${esc(c.name)}</h2></div>
+      <div class="gain ${top.v > 0 ? '' : 'zero'}"><b>${top.v > 0 ? won(top.v) : '0원'}</b><small>${top.v > 0 ? '혜택' : '혜택 없음'}</small></div></div>
+    <p class="why">${line}</p>`;
     if (tags.length) h += `<div class="tags">${tags.join('')}</div>`;
-    if (top.r && top.r.cap && top.r.cap !== '한도 없음') h += `<div class="ctl"><span class="muted">이 혜택 이번 달 한도를 다 썼나요?</span><button class="btn" data-used="${esc(c.id)}|${esc(top.r.id)}">한도 다 씀</button></div>`;
+    const capped = top.r && top.r.cap && top.r.cap !== '한도 없음';
+    const canFav = S.c || S.m;
+    if (capped || canFav) {
+      const f = curFav();
+      h += `<div class="acts">${canFav ? `<button class="btn fav" data-act="fav" aria-pressed="${!!f}">${STAR}${f ? '조건 저장됨' : '이 조건 저장'}</button>` : ''}${capped ? `<button class="btn" data-used="${esc(c.id)}|${esc(top.r.id)}">이 혜택 한도 다 씀</button>` : ''}</div>`;
+    }
   } else h += '<p class="why">조건에 맞는 카드가 없어요. 결제수단이나 국내/해외 선택을 바꿔보세요.</p>';
   if (ok.length > 1) h += '<div class="runners">' + ok.slice(1).map((x, i) => {
     const sub = x.notes[0] || (x.r ? x.r.label : (x.feeAmt ? '해외 수수료 ' + won(x.feeAmt) : '해당 혜택 없음'));
-    return `<div class="row"><span class="sw" style="${face(x.c)}"></span><div class="t"><div>${i + 2}위 · ${esc(x.c.name)}</div><div>${esc(sub)}</div></div><span class="v ${x.v <= 0 ? 'neg' : ''}">${x.v > 0 ? won(x.v) : x.v < 0 ? '−' + won(-x.v) : '0원'}</span></div>`;
+    return `<div class="row">${rnd(i + 2, x.c)}<span class="sw" style="${face(x.c)}"></span><div class="t"><div><span class="vh">${i + 2}위 </span>${esc(x.c.name)}</div><div>${esc(sub)}</div></div><span class="v ${x.v <= 0 ? 'neg' : ''}">${x.v > 0 ? won(x.v) : x.v < 0 ? '−' + won(-x.v) : '0원'}</span></div>`;
   }).join('') + '</div>';
   if (out.length) h += `<details><summary>추천에서 제외된 카드 ${out.length}장</summary>${out.map(x => `<div class="ex"><span>${esc(x.c.name)}</span><span>${esc(x.out)}</span></div>`).join('')}</details>`;
-  return h;
+  return h + '</section>';
 }
 function peek() {
   const cs = D.cards.filter(c => c.purpose === S.p);
-  return `<div class="peek"><div class="stackc">${cs.map(c => `<span style="${face(c)}"></span>`).join('')}</div><p>${S.changed ? '<b>조건이 바뀌었어요</b>아래 버튼을 누르면 다시 골라드려요' : `<b>${cs.length}장 중에서 골라드려요</b>조건을 고르고 아래 추천 보기를 눌러주세요`}</p></div>`;
+  return `<div class="peek"><div class="stackc">${cs.map(c => `<span style="${face(c)}"></span>`).join('')}</div><p>${S.changed ? '<b>조건이 바뀌었어요</b>아래 추천 보기를 누르면 다시 골라드려요' : `<b>${S.p === 'pub' ? '가족공금' : '개인용돈'} 카드 ${cs.length}장 중에서 골라드려요</b>업종만 고르고 추천 보기를 눌러도 돼요`}</p></div>`;
 }
 function rec() {
-  const seg = (k, a, b) => `<div class="seg">${[a, b].map(([v, t]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${S[k] === v}">${t}</button>`).join('')}</div>`;
+  const seg = (k, opts) => `<div class="seg" style="--n:${opts.length}" role="group">${opts.map(([v, t]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${S[k] === v}">${t}</button>`).join('')}</div>`;
   const pays = PAYS.filter(([v]) => S.ch === 'on' || v !== 'naver');
   const q = S.q.trim().toLowerCase();
   const shown = D.cats.filter(c => !c.hidden);
   const found = q ? D.merchants.filter(x => x.name.toLowerCase().includes(q)) : D.merchants.filter(x => x.cat === S.c);
   const exp = D.cards.filter(expired);
+  const how = [S.ch === 'off' ? '오프라인' : '온라인', S.reg === 'dom' ? '국내' : '해외', (PAYS.find(x => x[0] === S.pay) || [])[1]].join(' · ');
+  const place = merch(S.m) ? merch(S.m).name : catName(S.c);
+  const favs = D.favs;
   return `${exp.length ? `<div class="banner">${exp.map(c => esc(c.bank + ' ' + c.name)).join(', ')} 혜택 기간이 끝났어요. 내 카드에서 새 혜택으로 고쳐주세요.</div>` : ''}
   <div class="head"><h1>어떤 카드로 낼까요?</h1><button class="txtbtn" data-act="reset">처음부터</button></div>
+  ${favs.length ? `<div class="favs" role="group" aria-label="자주 쓰는 조건">${favs.map(f => `<button data-fav="${esc(f.id)}" aria-pressed="${S.shown && sameFav(f)}">${STAR}${esc(favLabel(f))}</button>`).join('')}</div>` : ''}
   ${S.shown ? result() : peek()}
-  <div class="divider"></div>
-  <div class="q"><span class="qh">어떤 돈으로</span>${seg('p', ['pub', '가족공금'], ['own', '개인용돈'])}</div>
-  <div class="q"><span class="qh">어디서</span>${seg('ch', ['off', '오프라인'], ['on', '온라인'])}</div>
-  <div class="q">${seg('reg', ['dom', '국내'], ['ovs', '해외'])}</div>
-  <div class="q"><label for="qs">가맹점 검색 또는 업종</label><input id="qs" class="search" type="search" placeholder="예: 쿠팡, 스타벅스, CU" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search">
-  ${q ? '' : `<div class="chips">${shown.map(c => `<button data-k="c" data-v="${esc(c.id)}" aria-pressed="${S.c === c.id}">${esc(c.name)}</button>`).join('')}</div>`}
-  ${q || (S.c && found.length) ? `<div class="subpick"><div class="subh">${q ? '검색 결과' : esc(catName(S.c)) + ' 가맹점'} <span>선택</span></div><div class="chips sub">${found.map(x => `<button data-k="m" data-v="${esc(x.id)}" aria-pressed="${S.m === x.id}">${esc(x.name)}</button>`).join('') || '<span class="tag">검색 결과가 없어요. 업종만 골라도 돼요</span>'}</div></div>` : ''}</div>
-  <div class="q"><span class="qh">결제수단</span><div class="chips">${pays.map(([v, t]) => `<button data-k="pay" data-v="${v}" aria-pressed="${S.pay === v}">${t}</button>`).join('')}</div></div>
-  <div class="q"><label for="amt">금액</label><div class="amtbox"><input id="amt" inputmode="numeric" value="${S.amt ? S.amt.toLocaleString('ko-KR') : ''}" placeholder="0" autocomplete="off"><span>원</span></div>
-  <div class="chips quick">${[5000, 10000, 30000, 50000, 100000].map(v => `<button data-k="amt" data-v="${v}" aria-pressed="${S.amt === v}">${v >= 10000 ? v / 10000 + '만' : v / 1000 + '천'}</button>`).join('')}</div></div>`;
+  <section class="route" aria-label="결제 조건">
+    <div class="stop done line"><span class="lb">어떤 돈으로</span>${seg('p', [['pub', '가족공금'], ['own', '개인용돈']])}</div>
+    <div class="stop done"><button class="more" data-act="more" aria-expanded="${!!S.more}"><span class="lb">결제 방법</span><span class="val">${how}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      ${S.more ? `<div class="morebox">${seg('ch', [['off', '오프라인'], ['on', '온라인']])}${seg('reg', [['dom', '국내'], ['ovs', '해외']])}${seg('pay', pays)}</div>` : ''}</div>
+    <div class="stop xfer ${S.c ? 'done' : ''}"><label class="lb" for="qs">업종 또는 가맹점${place ? ` <span class="val">${esc(place)}</span>` : ''}</label>
+      <input id="qs" class="search" type="search" placeholder="가맹점 검색 (예: 쿠팡, CU)" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search">
+      ${q ? '' : `<div class="grid3">${shown.map(c => `<button data-k="c" data-v="${esc(c.id)}" aria-pressed="${S.c === c.id}">${esc(c.name)}</button>`).join('')}</div>`}
+      ${q || (S.c && found.length) ? `<div class="subpick"><div class="subh">${q ? '검색 결과' : esc(catName(S.c)) + ' 가맹점'} <span>선택</span></div><div class="chips sub">${found.map(x => `<button data-k="m" data-v="${esc(x.id)}" aria-pressed="${S.m === x.id}">${esc(x.name)}</button>`).join('') || '<span class="tag">검색 결과가 없어요. 업종만 골라도 돼요</span>'}</div></div>` : ''}</div>
+    <div class="stop ${S.amt ? 'done' : ''}"><label class="lb" for="amt">금액 <span class="opt">선택 · 비우면 1만 원 기준</span></label><div class="amtbox"><input id="amt" inputmode="numeric" value="${S.amt ? S.amt.toLocaleString('ko-KR') : ''}" placeholder="0" autocomplete="off"><span>원</span></div>
+      <div class="chips quick">${[5000, 10000, 30000, 50000, 100000].map(v => `<button data-k="amt" data-v="${v}" aria-pressed="${S.amt === v}">${v >= 10000 ? v / 10000 + '만' : v / 1000 + '천'}</button>`).join('')}</div></div>
+  </section>`;
 }
 
 /* ---------- 내 카드 ---------- */
@@ -251,6 +280,8 @@ function getPath(o, path) { return path.split('.').reduce((t, k) => t == null ? 
 function sets() {
   const ms = D.merchants;
   return `<h1>설정</h1>
+  <h2>자주 쓰는 조건</h2><p class="why muted" style="margin-top:0">추천 결과에서 ‘이 조건 저장’을 누르면 추천 화면 위쪽에 생겨요. 누르면 바로 결과가 떠요.</p>
+  ${D.favs.length ? D.favs.map(f => `<div class="set"><span>${esc(favLabel(f))}</span><button class="btn danger" data-delfav="${esc(f.id)}">삭제</button></div>`).join('') : '<p class="why muted">아직 저장한 조건이 없어요.</p>'}
   <h2>업종 표시</h2><p class="why muted" style="margin-top:0">끈 업종은 추천 화면에 안 보여요. 가맹점 검색으로는 찾을 수 있어요.</p>
   ${D.cats.map(c => `<label class="set"><span>${esc(c.name)}</span><input type="checkbox" class="tog" data-catshow="${esc(c.id)}" ${c.hidden ? '' : 'checked'}></label>`).join('')}
   <h2>계산 기준</h2>
@@ -290,6 +321,13 @@ document.addEventListener('click', e => {
     const a = act.dataset.act;
     if (a !== S.confirm) S.confirm = '';
     if (a === 'go') { S.shown = true; S.changed = false; S.anim = true; render(); toTop(true); }
+    else if (a === 'more') { S.more = !S.more; render(); }
+    else if (a === 'fav') {
+      const f = curFav();
+      if (f) { D.favs = D.favs.filter(x => x !== f); toast('자주 쓰는 조건에서 뺐어요'); }
+      else { const n = { id: uid('f') }; FAVK.forEach(k => { n[k] = S[k]; }); D.favs.push(n); toast('위쪽 자주 쓰는 조건에 저장했어요'); }
+      save(); render();
+    }
     else if (a === 'reset') { Object.assign(S, INIT, { shown: false, changed: false }); render(); toTop(true); }
     else if (a === 'newcard') { S.draft = { id: uid('c'), name: '', bank: '', purpose: 'pub', apple: false, color: '#555b66', dark: false, intl: true, fee: 1.2, pointValue: 1, until: '', met: null, tier: null, ex: [], warn: '', info: [], rules: [] }; S.openRule = -1; go('edit'); }
     else if (a === 'cancel') go('cards');
@@ -318,6 +356,14 @@ document.addEventListener('click', e => {
     }
     return;
   }
+  const fav = t.closest('[data-fav]');
+  if (fav) {
+    const f = D.favs.find(x => x.id === fav.dataset.fav);
+    if (f) { FAVK.forEach(k => { S[k] = f[k] || ''; }); S.amt = 0; S.q = ''; S.shown = true; S.changed = false; S.anim = true; render(); toTop(true); }
+    return;
+  }
+  const delf = t.closest('[data-delfav]');
+  if (delf) { D.favs = D.favs.filter(x => x.id !== delf.dataset.delfav); save(); render(); return; }
   const tab = t.closest('#tabs button');
   if (tab) { go(tab.dataset.tab); return; }
   const used = t.closest('[data-used]');
