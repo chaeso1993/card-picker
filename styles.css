@@ -6,7 +6,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 ::selection{background:var(--selBg)}
 .app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
-.screen{flex:1;padding:calc(env(safe-area-inset-top,0px) + 8px) max(18px,env(safe-area-inset-right,0px)) 24px max(18px,env(safe-area-inset-left,0px))}
+.screen{flex:1;padding:calc(env(safe-area-inset-top,0px) + 36px) max(18px,env(safe-area-inset-right,0px)) 24px max(18px,env(safe-area-inset-left,0px))}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:10px 0 14px}
 h2{font-size:18px;letter-spacing:-.01em;margin:22px 0 8px}
