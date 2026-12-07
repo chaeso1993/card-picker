@@ -88,7 +88,7 @@ function evalCard(c, amt) {
 function summary() {
   const m = merch(S.m);
   const place = m ? m.name : catName(S.c);
-  return [S.p === 'pub' ? '가족공금' : '개인용돈', S.ch === 'on' ? '온라인' : '오프라인', S.reg === 'dom' ? '국내' : '해외', place, (PAYS.find(x => x[0] === S.pay) || [])[1], S.amt ? won(S.amt) : ''].filter(Boolean).join(' · ');
+  return [S.p === 'pub' ? '가족공금' : '개인용돈', S.ch === 'off' ? '오프라인' : '온라인', S.reg === 'dom' ? '국내' : '해외', place, (PAYS.find(x => x[0] === S.pay) || [])[1], S.amt ? won(S.amt) : ''].filter(Boolean).join(' · ');
 }
 
 /* ---------- 추천 화면 ---------- */
@@ -141,7 +141,7 @@ function rec() {
   ${S.shown ? result() : peek()}
   <div class="divider"></div>
   <div class="q"><span class="qh">어떤 돈으로</span>${seg('p', ['pub', '가족공금'], ['own', '개인용돈'])}</div>
-  <div class="q"><span class="qh">어디서</span>${seg('ch', ['on', '온라인'], ['off', '오프라인'])}</div>
+  <div class="q"><span class="qh">어디서</span>${seg('ch', ['off', '오프라인'], ['on', '온라인'])}</div>
   <div class="q">${seg('reg', ['dom', '국내'], ['ovs', '해외'])}</div>
   <div class="q"><label for="qs">가맹점 검색 또는 업종</label><input id="qs" class="search" type="search" placeholder="예: 쿠팡, 스타벅스, CU" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search">
   ${q ? '' : `<div class="chips" style="margin-bottom:8px">${shown.map(c => `<button data-k="c" data-v="${esc(c.id)}" aria-pressed="${S.c === c.id}">${esc(c.name)}</button>`).join('')}</div>`}
