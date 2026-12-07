@@ -1,0 +1,111 @@
+// 기본 카드·가맹점 데이터. 앱에서 수정한 내용은 폰(localStorage)에 따로 저장되고,
+// 설정 > 기본값으로 되돌리기를 누를 때만 이 파일 내용으로 돌아갑니다.
+window.DEFAULT_DATA = {
+  version: 1,
+  settings: { fuelPrice: 1700 },
+  cats: [
+    { id: 'shop', name: '온라인쇼핑' },
+    { id: 'deliv', name: '배달' },
+    { id: 'cafe', name: '카페' },
+    { id: 'cvs', name: '편의점' },
+    { id: 'etc', name: '기타' },
+    { id: 'mart', name: '마트', hidden: true },
+    { id: 'fuel', name: '주유', hidden: true },
+    { id: 'sub', name: '구독·OTT', hidden: true },
+    { id: 'transit', name: '대중교통', hidden: true },
+    { id: 'bill', name: '관리비·공과금', hidden: true },
+    { id: 'tel', name: '통신요금', hidden: true }
+  ],
+  merchants: [
+    ['coupang', '쿠팡', 'shop'], ['musinsa', '무신사', 'shop'], ['kurly', '컬리', 'shop'], ['ohou', '오늘의집', 'shop'],
+    ['kream', '크림', 'shop'], ['ably', '에이블리', 'shop'], ['zigzag', '지그재그', 'shop'],
+    ['11st', '11번가', 'shop'], ['gmarket', 'G마켓', 'shop'], ['auction', '옥션', 'shop'],
+    ['gshs', 'GS홈쇼핑', 'shop'], ['cjhs', 'CJ온스타일', 'shop'], ['hdhs', '현대홈쇼핑', 'shop'],
+    ['lottedf', '롯데인터넷면세점', 'shop'], ['shilladf', '신라인터넷면세점', 'shop'],
+    ['baemin', '배달의민족', 'deliv'], ['ceats', '쿠팡이츠', 'deliv'], ['yogiyo', '요기요', 'deliv'], ['bmart', 'B마트', 'deliv'],
+    ['sbux', '스타벅스 사이렌오더', 'cafe'],
+    ['cu', 'CU', 'cvs'], ['gs25', 'GS25', 'cvs'],
+    ['emart', '이마트', 'mart'], ['homeplus', '홈플러스', 'mart'], ['lmart', '롯데마트', 'mart'],
+    ['gsc', 'GS칼텍스', 'fuel'], ['skoil', 'SK에너지', 'fuel'],
+    ['netflix', '넷플릭스', 'sub'], ['disney', '디즈니플러스', 'sub'], ['wavve', '웨이브', 'sub'],
+    ['youtube', '유튜브 프리미엄', 'sub'], ['melon', '멜론', 'sub'], ['kurlypass', '컬리패스', 'sub'],
+    ['apt', '아파트관리비', 'bill'], ['telpay', '휴대폰 요금 자동납부', 'tel'],
+    ['webtoon', '네이버웹툰', 'etc'], ['series', '네이버시리즈', 'etc'], ['ridi', '리디', 'etc'], ['millie', '밀리의서재', 'etc'],
+    ['riot', '라이엇게임즈', 'etc'], ['nexon', '넥슨', 'etc'], ['netmarble', '넷마블', 'etc'],
+    ['appstore', '애플 앱스토어', 'etc'], ['playstore', '구글 플레이스토어', 'etc'],
+    ['myreal', '마이리얼트립', 'etc'], ['nol', 'NOL', 'etc'], ['yeogi', '여기어때', 'etc'],
+    ['interpark', '인터파크티켓', 'etc'], ['yes24t', 'YES24티켓', 'etc'], ['ticketlink', '티켓링크', 'etc'], ['melont', '멜론티켓', 'etc'],
+    ['glasses', '안경점', 'etc'], ['langtest', '어학시험 (TOEIC, OPIc 등)', 'etc']
+  ].map(([id, name, cat]) => ({ id, name, cat })),
+  cards: [
+    {
+      id: 'toss', name: '토스카드', bank: '토스뱅크 체크', purpose: 'pub', apple: true, color: '#1b64f2', dark: false,
+      intl: true, fee: 0, pointValue: 1, until: '', met: null, tier: null, ex: [], warn: '',
+      info: ['온라인 지정 가맹점 1만 원 이상 결제 시 건당 500원', '해외 결제 수수료 무료 (토스뱅크 외화통장)'],
+      rules: [
+        { id: 'toss1', label: '지정 가맹점 건당 500원', type: 'flat', value: 500, min: 10000, channel: 'on', region: 'dom', cap: '영역별 월 2,000원',
+          merchants: ['coupang', 'musinsa', 'kurly', 'ohou', 'kream', 'ably', 'zigzag', 'baemin', 'ceats', 'yogiyo', 'webtoon', 'series', 'ridi', 'millie', 'riot', 'nexon', 'netmarble', 'appstore', 'playstore', 'netflix', 'disney', 'wavve', 'youtube', 'myreal', 'nol', 'yeogi'] },
+        { id: 'toss2', label: '네이버페이 건당 500원', type: 'flat', value: 500, min: 10000, channel: 'on', region: 'dom', cap: '영역별 월 2,000원', pays: ['naver'] }
+      ]
+    },
+    {
+      id: 'kbank', name: 'ONE 체크', bank: '케이뱅크', purpose: 'pub', apple: false, color: '#2a2f8f', dark: false,
+      intl: true, fee: 1.2, pointValue: 1, until: '2026-12-31', met: null, tier: null, ex: ['bill', 'transit'], warn: '',
+      info: ['모두 다 캐시백 시즌6: 국내 온라인 1.1%, 오프라인 0.6%', '2026년 12월 31일 종료, 시즌7 나오면 갱신 필요'],
+      rules: [
+        { id: 'kbank1', label: '온라인 1.1% 캐시백', type: 'pct', value: 1.1, channel: 'on', region: 'dom', cap: '한도 없음' },
+        { id: 'kbank2', label: '오프라인 0.6% 캐시백', type: 'pct', value: 0.6, channel: 'off', region: 'dom', cap: '한도 없음' }
+      ]
+    },
+    {
+      id: 'mcheck', name: 'M CHECK', bank: 'SC제일은행·현대카드', purpose: 'pub', apple: true, color: '#3a86c8', dark: false,
+      intl: true, fee: 1.2, pointValue: 1, until: '', met: null, tier: { label: '전월 100만 원 이상 (1% 적립)', on: false }, ex: ['bill'], warn: '',
+      info: ['전월 100만 원 미만 0.5%, 이상 1% M포인트', '공과금·관리비·상품권·통행료·무이자할부 적립 제외'],
+      rules: [
+        { id: 'm1', label: 'M포인트 적립', type: 'pct', value: 0.5, value2: 1, region: 'any', cap: '한도 없음' }
+      ]
+    },
+    {
+      id: 'lotte', name: '트래블엔로카', bank: '롯데카드', purpose: 'pub', apple: false, color: '#c8102e', dark: false,
+      intl: true, fee: 1.2, pointValue: 1, until: '', met: { label: '전월 50만 원 이상', on: false }, tier: null, ex: ['bill', 'transit'], warn: '',
+      info: ['국내외 모든 가맹점 1% 트래블포인트, 한도 없음', '교통·택시·통행료·무이자할부 적립 제외'],
+      rules: [
+        { id: 'lotte1', label: '트래블포인트 1%', type: 'pct', value: 1, region: 'any', cap: '한도 없음' }
+      ]
+    },
+    {
+      id: 'kb', name: '탄탄대로 올쇼핑', bank: 'KB국민카드', purpose: 'pub', apple: false, color: '#5b4b3a', dark: false,
+      intl: true, fee: 1.2, pointValue: 1, until: '', met: { label: '전월 40만 원 이상 (1구간)', on: true }, tier: null, ex: [],
+      warn: '할인받은 결제는 다음 달 실적에서 빠져요',
+      info: ['마트·홈쇼핑·온라인몰·면세점 10% (월 20만 원 이용분까지)', '통신요금·관리비 자동납부 10%, 주유·편의점·커피 5%'],
+      rules: [
+        { id: 'kb1', label: '쇼핑 10% 청구할인', type: 'pct', value: 10, max: 20000, region: 'dom', cap: '월 20만 원 이용분까지',
+          merchants: ['emart', 'homeplus', 'lmart', 'gshs', 'cjhs', 'hdhs', 'gmarket', 'auction', '11st', 'lottedf', 'shilladf'] },
+        { id: 'kb2', label: '자동납부 10% 청구할인', type: 'pct', value: 10, max: 10000, region: 'dom', cap: '월 10만 원 이용분까지', merchants: ['apt', 'telpay'] },
+        { id: 'kb3', label: '주유 리터당 100원', type: 'fuel', value: 100, max: 10000, region: 'dom', cap: '생활 영역 월 1만 원', merchants: ['gsc', 'skoil'] },
+        { id: 'kb4', label: '편의점·커피 5%', type: 'pct', value: 5, max: 10000, region: 'dom', cap: '생활 영역 월 1만 원', merchants: ['cu', 'gs25'], cats: ['cafe'] }
+      ]
+    },
+    {
+      id: 'kakao', name: 'The 체크', bank: '카카오뱅크', purpose: 'own', apple: true, color: '#f7d80a', dark: true,
+      intl: true, fee: 1.2, pointValue: 1, until: '', met: null, tier: null, ex: ['transit'], warn: '',
+      info: ['혜택팩 어디서나: 국내 0.5% 즉시 캐시백', '월 2만 원, 일 1천 원 한도'],
+      rules: [
+        { id: 'kakao1', label: '어디서나 0.5% 캐시백', type: 'pct', value: 0.5, max: 1000, region: 'dom', cap: '월 2만 원, 일 1천 원' }
+      ]
+    },
+    {
+      id: 'woori', name: 'NU 오하체크', bank: '우리카드', purpose: 'own', apple: false, color: '#2f8f9d', dark: false,
+      intl: false, fee: 0, pointValue: 1, until: '', met: { label: '전월 20만 원 이상', on: false }, tier: null, ex: ['bill'], warn: '',
+      info: ['지정 가맹점 5% 캐시백, 건당 최대 1천 원', '네이버페이·우리페이 결제는 제외 (간편결제 영역 제외)', 'BC 국내전용: 해외 결제 불가'],
+      rules: [
+        { id: 'w1', label: 'SHOPPING 5%', type: 'pct', value: 5, max: 1000, region: 'dom', cap: '건당 1천 원, 그룹별 월 한도', merchants: ['coupang', 'musinsa', 'zigzag'], nopays: ['naver'] },
+        { id: 'w2', label: '간편결제 5%', type: 'pct', value: 5, max: 1000, channel: 'on', region: 'dom', cap: '건당 1천 원, 그룹별 월 한도', pays: ['naver'] },
+        { id: 'w3', label: '안경점 5%', type: 'pct', value: 5, max: 1000, channel: 'off', region: 'dom', cap: '건당 1천 원, 그룹별 월 한도', merchants: ['glasses'], nopays: ['naver'] },
+        { id: 'w4', label: 'EAT 5%', type: 'pct', value: 5, max: 1000, region: 'dom', cap: '건당 1천 원, 그룹별 월 한도', merchants: ['sbux', 'baemin', 'ceats', 'bmart', 'kurlypass'], nopays: ['naver'] },
+        { id: 'w5', label: 'PLAY 5%', type: 'pct', value: 5, max: 1000, region: 'dom', cap: '건당 1천 원, 그룹별 월 한도', merchants: ['netflix', 'melon', 'interpark', 'yes24t', 'ticketlink', 'melont'], nopays: ['naver'] },
+        { id: 'w6', label: 'LIFE 5%', type: 'pct', value: 5, max: 1000, region: 'dom', cap: '건당 1천 원, 그룹별 월 한도', merchants: ['telpay', 'langtest'], cats: ['transit'], nopays: ['naver'] }
+      ]
+    }
+  ]
+};
