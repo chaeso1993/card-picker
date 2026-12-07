@@ -144,8 +144,8 @@ function rec() {
   <div class="q"><span class="qh">어디서</span>${seg('ch', ['off', '오프라인'], ['on', '온라인'])}</div>
   <div class="q">${seg('reg', ['dom', '국내'], ['ovs', '해외'])}</div>
   <div class="q"><label for="qs">가맹점 검색 또는 업종</label><input id="qs" class="search" type="search" placeholder="예: 쿠팡, 스타벅스, CU" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search">
-  ${q ? '' : `<div class="chips" style="margin-bottom:8px">${shown.map(c => `<button data-k="c" data-v="${esc(c.id)}" aria-pressed="${S.c === c.id}">${esc(c.name)}</button>`).join('')}</div>`}
-  ${q || S.c ? `<div class="chips">${found.map(x => `<button data-k="m" data-v="${esc(x.id)}" aria-pressed="${S.m === x.id}">${esc(x.name)}</button>`).join('') || '<span class="tag">검색 결과가 없어요. 업종만 골라도 돼요</span>'}</div>` : ''}</div>
+  ${q ? '' : `<div class="chips">${shown.map(c => `<button data-k="c" data-v="${esc(c.id)}" aria-pressed="${S.c === c.id}">${esc(c.name)}</button>`).join('')}</div>`}
+  ${q || S.c ? `<div class="subpick"><div class="subh">${q ? '검색 결과' : esc(catName(S.c)) + ' 가맹점'} <span>선택</span></div><div class="chips sub">${found.map(x => `<button data-k="m" data-v="${esc(x.id)}" aria-pressed="${S.m === x.id}">${esc(x.name)}</button>`).join('') || '<span class="tag">검색 결과가 없어요. 업종만 골라도 돼요</span>'}</div></div>` : ''}</div>
   <div class="q"><span class="qh">결제수단</span><div class="chips">${pays.map(([v, t]) => `<button data-k="pay" data-v="${v}" aria-pressed="${S.pay === v}">${t}</button>`).join('')}</div></div>
   <div class="q"><label for="amt">금액</label><div class="amtbox"><input id="amt" inputmode="numeric" value="${S.amt ? S.amt.toLocaleString('ko-KR') : ''}" placeholder="0" autocomplete="off"><span>원</span></div>
   <div class="chips quick">${[5000, 10000, 30000, 50000, 100000].map(v => `<button data-k="amt" data-v="${v}" aria-pressed="${S.amt === v}">${v >= 10000 ? v / 10000 + '만' : v / 1000 + '천'}</button>`).join('')}</div></div>`;

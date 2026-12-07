@@ -1,6 +1,6 @@
 /* 카드 추천: 조건을 먼저 고르고, 추천 보기를 누르면 지갑에서 카드를 꺼내듯 1위 카드가 펼쳐진다. */
-:root{color-scheme:light dark;--bg:#ffffff;--ink:#111318;--sub:#646a75;--line:#e6e8ec;--chip:#f2f3f6;--sel:#184e77;--selInk:#ffffff;--warn:#a14a07;--warnBg:#fff4e5;--selBg:#d7e3ff;--danger:#c62828;--focus:#3b82f6}
-@media(prefers-color-scheme:dark){:root{--bg:#16181d;--ink:#f2f3f5;--sub:#9aa1ad;--line:#2a2e36;--chip:#22262d;--sel:#184e77;--selInk:#ffffff;--warn:#fbbf24;--warnBg:#3a2a12;--selBg:#33415c;--danger:#f87171}}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#111318;--sub:#646a75;--line:#e6e8ec;--chip:#f2f3f6;--sel:#184e77;--selInk:#ffffff;--warn:#a14a07;--warnBg:#fff4e5;--selBg:#d7e3ff;--danger:#c62828;--focus:#3b82f6;--subBg:#e8f0f6;--subLine:#cfdde9}
+@media(prefers-color-scheme:dark){:root{--bg:#16181d;--ink:#f2f3f5;--sub:#9aa1ad;--line:#2a2e36;--chip:#22262d;--sel:#184e77;--selInk:#ffffff;--warn:#fbbf24;--warnBg:#3a2a12;--selBg:#33415c;--danger:#f87171;--subBg:#1a2733;--subLine:#2a3c4d}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -127,3 +127,8 @@ textarea{min-height:90px;resize:vertical}
 .cropctl{padding:12px 18px 16px}
 .zoom{width:100%;accent-color:#ffffff;height:32px}
 .cropctl p{font-size:13px;color:#9aa1ad;text-align:center;margin:10px 0 0;word-break:keep-all}
+.subpick{background:var(--subBg);border-radius:16px;padding:12px 12px 14px;margin-top:10px}
+.subh{font-size:13px;font-weight:600;color:var(--ink);margin:0 2px 9px;display:flex;align-items:center;gap:6px}
+.subh span{font-weight:500;color:var(--sub);font-size:12px;border:1px solid var(--subLine);border-radius:99px;padding:0 7px}
+.chips.sub button{background:var(--bg);border:1px solid var(--subLine);min-height:38px;font-size:14px;padding:0 13px}
+.chips.sub button[aria-pressed=true]{background:var(--sel);color:var(--selInk);border-color:var(--sel)}
