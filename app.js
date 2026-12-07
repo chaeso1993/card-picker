@@ -345,7 +345,7 @@ scr.addEventListener('change', e => {
   if (t.dataset.tier) { find(t.dataset.tier).tier.on = t.checked; save(); changed(); return; }
   if (t.dataset.rused) { const [cid, rid] = t.dataset.rused.split('|'); const r = find(cid).rules.find(x => x.id === rid); r.used = t.checked ? monthKey() : ''; save(); changed(); return; }
   if (t.dataset.catshow) { const c = D.cats.find(x => x.id === t.dataset.catshow); c.hidden = !t.checked; save(); if (c.hidden && S.c === c.id) { S.c = ''; S.m = ''; } return; }
-  if (t.dataset.img && t.files[0]) { loadImg(t.files[0], t.dataset.img); return; }
+  if (t.dataset.img && t.files[0]) { openCrop(t.files[0], t.dataset.img); t.value = ''; return; }
   if (t.id === 'importf' && t.files[0]) { importData(t.files[0]); return; }
   if (t.id === 'fuel') { D.settings.fuelPrice = +t.value.replace(/[^0-9]/g, '') || 1700; save(); return; }
   if (t.dataset.path && S.tab === 'edit') { applyField(t); if (t.dataset.type === 'bool' || t.tagName === 'SELECT') render(); }
@@ -380,26 +380,100 @@ scr.addEventListener('input', e => {
   }
 });
 
-/* ---------- 이미지 ---------- */
-function loadImg(file, id) {
+/* ---------- 이미지: 카드 영역에 맞춰 자르기 ---------- */
+function openCrop(file, id) {
   const fr = new FileReader();
   fr.onload = () => {
     const im = new Image();
     im.onload = () => {
-      const rot = im.height > im.width, w = rot ? im.height : im.width, h = rot ? im.width : im.height, k = Math.min(1, 900 / w);
-      const cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
-      const g = cv.getContext('2d');
-      if (rot) { g.translate(cv.width, 0); g.rotate(Math.PI / 2); }
-      g.drawImage(im, 0, 0, rot ? cv.height : cv.width, rot ? cv.width : cv.height);
-      const url = cv.toDataURL('image/jpeg', 0.85);
-      imgs[id] = url;
-      if (!store.set(IMG(id), url)) toast('저장 공간이 부족해서 이번에만 보여요');
-      render();
+      const k = Math.min(1, 2400 / Math.max(im.width, im.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      cropUI(cv, id);
     };
     im.onerror = () => toast('이미지를 읽지 못했어요');
     im.src = fr.result;
   };
   fr.readAsDataURL(file);
+}
+function cropUI(src, id) {
+  const R = 1.586;
+  const ov = document.createElement('div');
+  ov.className = 'crop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '카드 영역 맞추기');
+  ov.innerHTML = `<div class="cropbar"><button class="btn" data-c="cancel">취소</button><b>카드에 맞춰 자르기</b><button class="btn primary" data-c="done">완료</button></div>
+    <div class="stage"><div class="frame"></div></div>
+    <div class="cropctl"><input type="range" class="zoom" min="0" max="1000" value="0" aria-label="확대"><div class="btns" style="justify-content:center;margin-top:10px"><button class="btn" data-c="rot">90° 돌리기</button><button class="btn" data-c="orient">세로 카드로</button></div>
+    <p>사진을 끌어서 옮기고, 두 손가락이나 막대로 크기를 조절해 카드 테두리를 틀에 맞춰주세요.</p></div>`;
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  const stage = ov.querySelector('.stage'), frame = ov.querySelector('.frame'), zoom = ov.querySelector('.zoom');
+  let cv = src, portrait = false, s = 1, tx = 0, ty = 0, F = { x: 0, y: 0, w: 1, h: 1 }, smin = 1, smax = 4;
+  cv.className = 'cropimg'; stage.prepend(cv);
+  function apply() {
+    cv.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+    zoom.value = smax > smin ? Math.round(Math.log(s / smin) / Math.log(smax / smin) * 1000) : 0;
+  }
+  function layout(reset) {
+    const W = stage.clientWidth, H = stage.clientHeight, pad = 24, r = portrait ? 1 / R : R;
+    const fw = Math.max(40, Math.min(W - pad * 2, (H - pad * 2) * r)), fh = fw / r;
+    const old = F;
+    F = { x: (W - fw) / 2, y: (H - fh) / 2, w: fw, h: fh };
+    Object.assign(frame.style, { left: F.x + 'px', top: F.y + 'px', width: fw + 'px', height: fh + 'px' });
+    const cover = Math.max(fw / cv.width, fh / cv.height);
+    smin = Math.min(fw / cv.width, fh / cv.height); smax = cover * 6;
+    if (reset) { s = cover; tx = F.x + (fw - cv.width * s) / 2; ty = F.y + (fh - cv.height * s) / 2; }
+    else { const k = fw / old.w; tx = F.x + (tx - old.x) * k; ty = F.y + (ty - old.y) * k; s *= k; }
+    apply();
+  }
+  function zoomAt(ns, cx, cy) {
+    ns = Math.max(smin, Math.min(smax, ns));
+    tx = cx - (cx - tx) * ns / s; ty = cy - (cy - ty) * ns / s; s = ns; apply();
+  }
+  zoom.addEventListener('input', () => zoomAt(smin * Math.pow(smax / smin, zoom.value / 1000), F.x + F.w / 2, F.y + F.h / 2));
+  const pts = new Map(); let last = null;
+  stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = null; });
+  stage.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) { tx += e.clientX - prev.x; ty += e.clientY - prev.y; apply(); }
+    else if (pts.size === 2) {
+      const [a, b] = [...pts.values()], rc = stage.getBoundingClientRect();
+      const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2 - rc.left, my = (a.y + b.y) / 2 - rc.top;
+      if (last) { zoomAt(s * d / last.d, mx, my); tx += mx - last.mx; ty += my - last.my; apply(); }
+      last = { d, mx, my };
+    }
+  });
+  const up = e => { pts.delete(e.pointerId); last = null; };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('wheel', e => { e.preventDefault(); const rc = stage.getBoundingClientRect(); zoomAt(s * Math.exp(-e.deltaY * 0.002), e.clientX - rc.left, e.clientY - rc.top); }, { passive: false });
+  const onResize = () => layout(false);
+  window.addEventListener('resize', onResize);
+  function close() { window.removeEventListener('resize', onResize); ov.remove(); document.body.style.overflow = ''; }
+  ov.addEventListener('click', e => {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    const c = b.dataset.c;
+    if (c === 'cancel') close();
+    else if (c === 'rot') {
+      const n = document.createElement('canvas'); n.width = cv.height; n.height = cv.width;
+      const g = n.getContext('2d'); g.translate(n.width, 0); g.rotate(Math.PI / 2); g.drawImage(cv, 0, 0);
+      n.className = 'cropimg'; cv.replaceWith(n); cv = n; layout(true);
+    }
+    else if (c === 'orient') { portrait = !portrait; b.textContent = portrait ? '가로 카드로' : '세로 카드로'; layout(true); }
+    else if (c === 'done') {
+      const OW = portrait ? 567 : 900, OH = portrait ? 900 : 567, k = OW / F.w;
+      const o = document.createElement('canvas'); o.width = OW; o.height = OH;
+      const g = o.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, OW, OH);
+      g.drawImage(cv, (tx - F.x) * k, (ty - F.y) * k, cv.width * s * k, cv.height * s * k);
+      let out = o;
+      if (portrait) { out = document.createElement('canvas'); out.width = 900; out.height = 567; const h = out.getContext('2d'); h.translate(900, 0); h.rotate(Math.PI / 2); h.drawImage(o, 0, 0); }
+      const url = out.toDataURL('image/jpeg', 0.88);
+      imgs[id] = url;
+      if (!store.set(IMG(id), url)) toast('저장 공간이 부족해서 이번에만 보여요'); else toast('카드 이미지를 등록했어요');
+      close(); render();
+    }
+  });
+  requestAnimationFrame(() => layout(true));
 }
 
 /* ---------- 백업 ---------- */
