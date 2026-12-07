@@ -25,7 +25,12 @@ function migrate() {
     const at = prev ? D.cats.findIndex(x => x.id === prev.id) + 1 : 0;
     D.cats.splice(at, 0, clone(c)); added = true;
   });
-  if (added) store.set(KEY, JSON.stringify(D));
+  // 업종 순서는 앱에서 바꿀 수 없으니 항상 기본 순서를 따른다.
+  const order = window.DEFAULT_DATA.cats.map(c => c.id);
+  const pos = id => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
+  const before = D.cats.map(c => c.id).join();
+  D.cats.sort((a, b) => pos(a.id) - pos(b.id));
+  if (added || before !== D.cats.map(c => c.id).join()) store.set(KEY, JSON.stringify(D));
 }
 migrate();
 const imgs = {};
