@@ -5,6 +5,7 @@ window.DEFAULT_DATA = {
   settings: { fuelPrice: 1700 },
   cats: [
     { id: 'food', name: '식당' },
+    { id: 'work', name: '회사 점심' },
     { id: 'cafe', name: '카페' },
     { id: 'cvs', name: '편의점' },
     { id: 'deliv', name: '배달' },
@@ -52,9 +53,9 @@ window.DEFAULT_DATA = {
     {
       id: 'kbank', name: '[케이] ONE 체크카드', bank: '케이뱅크', purpose: 'pub', apple: false, color: '#2a2f8f', dark: false,
       intl: true, fee: 1.2, pointValue: 1, until: '2026-12-31', met: null, tier: null, ex: ['bill', 'transit'], warn: '같은 날 같은 가맹점은 첫 결제만 스탬프',
-      info: ['369 캐시백 선택 중: 국내 오프라인 1만 원 이상 결제마다 스탬프 1개, 3개마다 1,000원', '같은 날 같은 가맹점은 첫 결제만, 병원·약국 제외, 스탬프는 매월 1일 초기화', '온라인·해외는 혜택 없음. 2026년 12월 31일 종료'],
+      info: ['회사 점심 전용으로 추천 (회사에 두고 쓰는 카드)', '369 캐시백 선택 중: 국내 오프라인 1만 원 이상 결제마다 스탬프 1개, 3개마다 1,000원', '같은 날 같은 가맹점은 첫 결제만, 병원·약국 제외, 스탬프는 매월 1일 초기화', '온라인·해외는 혜택 없음. 2026년 12월 31일 종료'],
       rules: [
-        { id: 'k369', label: '369 캐시백 · 3번째 결제마다 1,000원 (건당 평균 333원)', type: 'flat', value: 333, min: 10000, channel: 'off', region: 'dom', cap: '한도 없음' }
+        { id: 'k369', label: '369 캐시백 · 3번째 결제마다 1,000원 (건당 평균 333원)', type: 'flat', value: 333, min: 10000, channel: 'off', region: 'dom', cap: '한도 없음', cats: ['work'] }
       ]
     },
     {

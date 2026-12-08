@@ -26,6 +26,13 @@ function migrate() {
     if (c && def && c.rules.some(r => r.id === 'kbank1')) { ['rules', 'info', 'warn', 'until'].forEach(k => { c[k] = clone(def[k]); }); }
     D.patchK369 = true; added = true;
   }
+  // 케이뱅크는 회사에 두고 점심에만 쓰므로 '회사 점심' 업종에서만 추천한다.
+  if (!D.patchWork) {
+    const c = D.cards.find(x => x.id === 'kbank'), def = window.DEFAULT_DATA.cards.find(x => x.id === 'kbank');
+    const r = c && c.rules.find(x => x.id === 'k369');
+    if (r && !(r.cats || []).length && !(r.merchants || []).length) { r.cats = ['work']; c.info = clone(def.info); }
+    D.patchWork = true; added = true;
+  }
   // 카드 이름을 [카드사] 이름 형식으로 바꾼 기본값을 한 번 반영 (직접 바꾼 이름은 유지).
   if (!D.patchNames) {
     const old = { toss: '토스카드', kbank: 'ONE 체크', mcheck: 'M CHECK', lotte: '트래블엔로카', kb: '탄탄대로 올쇼핑', kakao: 'The 체크', woori: 'NU 오하체크' };
