@@ -26,6 +26,12 @@ function migrate() {
     if (c && def && c.rules.some(r => r.id === 'kbank1')) { ['rules', 'info', 'warn', 'until'].forEach(k => { c[k] = clone(def[k]); }); }
     D.patchK369 = true; added = true;
   }
+  // 카드 이름을 [카드사] 이름 형식으로 바꾼 기본값을 한 번 반영 (직접 바꾼 이름은 유지).
+  if (!D.patchNames) {
+    const old = { toss: '토스카드', kbank: 'ONE 체크', mcheck: 'M CHECK', lotte: '트래블엔로카', kb: '탄탄대로 올쇼핑', kakao: 'The 체크', woori: 'NU 오하체크' };
+    for (const c of D.cards) { const def = window.DEFAULT_DATA.cards.find(x => x.id === c.id); if (def && old[c.id] === c.name) c.name = def.name; }
+    D.patchNames = true; added = true;
+  }
   window.DEFAULT_DATA.cats.forEach((c, i) => {
     if (D.cats.some(x => x.id === c.id)) return;
     const prev = window.DEFAULT_DATA.cats[i - 1];

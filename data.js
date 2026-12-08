@@ -40,7 +40,7 @@ window.DEFAULT_DATA = {
   ].map(([id, name, cat]) => ({ id, name, cat })),
   cards: [
     {
-      id: 'toss', name: '토스카드', bank: '토스뱅크 체크', purpose: 'pub', apple: true, color: '#1b64f2', dark: false,
+      id: 'toss', name: '[토스] 체크카드', bank: '토스뱅크 체크', purpose: 'pub', apple: true, color: '#1b64f2', dark: false,
       intl: true, fee: 0, pointValue: 1, until: '', met: null, tier: null, ex: [], warn: '',
       info: ['온라인 지정 가맹점 1만 원 이상 결제 시 건당 500원', '해외 결제 수수료 무료 (토스뱅크 외화통장)'],
       rules: [
@@ -50,7 +50,7 @@ window.DEFAULT_DATA = {
       ]
     },
     {
-      id: 'kbank', name: 'ONE 체크', bank: '케이뱅크', purpose: 'pub', apple: false, color: '#2a2f8f', dark: false,
+      id: 'kbank', name: '[케이] ONE 체크카드', bank: '케이뱅크', purpose: 'pub', apple: false, color: '#2a2f8f', dark: false,
       intl: true, fee: 1.2, pointValue: 1, until: '2026-12-31', met: null, tier: null, ex: ['bill', 'transit'], warn: '같은 날 같은 가맹점은 첫 결제만 스탬프',
       info: ['369 캐시백 선택 중: 국내 오프라인 1만 원 이상 결제마다 스탬프 1개, 3개마다 1,000원', '같은 날 같은 가맹점은 첫 결제만, 병원·약국 제외, 스탬프는 매월 1일 초기화', '온라인·해외는 혜택 없음. 2026년 12월 31일 종료'],
       rules: [
@@ -58,7 +58,7 @@ window.DEFAULT_DATA = {
       ]
     },
     {
-      id: 'mcheck', name: 'M CHECK', bank: 'SC제일은행·현대카드', purpose: 'pub', apple: true, color: '#3a86c8', dark: false,
+      id: 'mcheck', name: '[현대] M 체크카드', bank: 'SC제일은행·현대카드', purpose: 'pub', apple: true, color: '#3a86c8', dark: false,
       intl: true, fee: 1.2, pointValue: 1, until: '', met: null, tier: { label: '전월 100만 원 이상 (1% 적립)', on: false }, ex: ['bill'], warn: '',
       info: ['전월 100만 원 미만 0.5%, 이상 1% M포인트', '공과금·관리비·상품권·통행료·무이자할부 적립 제외'],
       rules: [
@@ -66,7 +66,7 @@ window.DEFAULT_DATA = {
       ]
     },
     {
-      id: 'lotte', name: '트래블엔로카', bank: '롯데카드', purpose: 'pub', apple: false, color: '#c8102e', dark: false,
+      id: 'lotte', name: '[롯데] 트래블엔로카', bank: '롯데카드', purpose: 'pub', apple: false, color: '#c8102e', dark: false,
       intl: true, fee: 1.2, pointValue: 1, until: '', met: { label: '전월 50만 원 이상', on: false }, tier: null, ex: ['bill', 'transit'], warn: '',
       info: ['국내외 모든 가맹점 1% 트래블포인트, 한도 없음', '교통·택시·통행료·무이자할부 적립 제외'],
       rules: [
@@ -74,7 +74,7 @@ window.DEFAULT_DATA = {
       ]
     },
     {
-      id: 'kb', name: '탄탄대로 올쇼핑', bank: 'KB국민카드', purpose: 'pub', apple: false, color: '#5b4b3a', dark: false,
+      id: 'kb', name: '[국민] 탄탄대로 올쇼핑 티타늄', bank: 'KB국민카드', purpose: 'pub', apple: false, color: '#5b4b3a', dark: false,
       intl: true, fee: 1.2, pointValue: 1, until: '', met: { label: '전월 40만 원 이상 (1구간)', on: true }, tier: null, ex: [],
       warn: '할인받은 결제는 다음 달 실적에서 빠져요',
       info: ['마트·홈쇼핑·온라인몰·면세점 10% (월 20만 원 이용분까지)', '통신요금·관리비 자동납부 10%, 주유·편의점·커피 5%'],
@@ -87,7 +87,7 @@ window.DEFAULT_DATA = {
       ]
     },
     {
-      id: 'kakao', name: 'The 체크', bank: '카카오뱅크', purpose: 'own', apple: true, color: '#f7d80a', dark: true,
+      id: 'kakao', name: '[카뱅] The 체크카드', bank: '카카오뱅크', purpose: 'own', apple: true, color: '#f7d80a', dark: true,
       intl: true, fee: 1.2, pointValue: 1, until: '', met: null, tier: null, ex: ['transit'], warn: '',
       info: ['혜택팩 어디서나: 국내 0.5% 즉시 캐시백', '월 2만 원, 일 1천 원 한도'],
       rules: [
@@ -95,7 +95,7 @@ window.DEFAULT_DATA = {
       ]
     },
     {
-      id: 'woori', name: 'NU 오하체크', bank: '우리카드', purpose: 'own', apple: false, color: '#2f8f9d', dark: false,
+      id: 'woori', name: '[우리] NU 오늘하루 체크카드', bank: '우리카드', purpose: 'own', apple: false, color: '#2f8f9d', dark: false,
       intl: false, fee: 0, pointValue: 1, until: '', met: { label: '전월 20만 원 이상', on: false }, tier: null, ex: ['bill'], warn: '',
       info: ['지정 가맹점 5% 캐시백, 건당 최대 1천 원', '네이버페이·우리페이 결제는 제외 (간편결제 영역 제외)', 'BC 국내전용: 해외 결제 불가'],
       rules: [
