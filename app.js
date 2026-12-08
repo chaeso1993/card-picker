@@ -20,6 +20,12 @@ let D = load();
 function migrate() {
   let added = false;
   if (!Array.isArray(D.favs)) { D.favs = []; added = true; }
+  // 케이뱅크 ONE 혜택을 369 캐시백으로 바꾼 기본값을 한 번 반영 (직접 고친 카드는 건드리지 않음).
+  if (!D.patchK369) {
+    const c = D.cards.find(x => x.id === 'kbank'), def = window.DEFAULT_DATA.cards.find(x => x.id === 'kbank');
+    if (c && def && c.rules.some(r => r.id === 'kbank1')) { ['rules', 'info', 'warn', 'until'].forEach(k => { c[k] = clone(def[k]); }); }
+    D.patchK369 = true; added = true;
+  }
   window.DEFAULT_DATA.cats.forEach((c, i) => {
     if (D.cats.some(x => x.id === c.id)) return;
     const prev = window.DEFAULT_DATA.cats[i - 1];
