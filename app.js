@@ -160,7 +160,7 @@ function result() {
     h += `<div class="hero ${img ? 'photo' : 'drawn'} ${S.anim ? 'reveal' : ''}" style="${face(c)};color:${fg}" role="img" aria-label="추천 1위 ${esc(c.bank + ' ' + c.name)} 카드">
       <div class="top">${img ? '' : `<span class="bank">${esc(c.bank)}</span>`}<span class="rnd one" aria-hidden="true">1</span></div>
       ${img ? '' : '<div class="chipico"></div>'}</div>
-    <div class="who"><div class="id"><div class="bank">${esc(c.bank)}</div><h2 class="nm">${esc(c.name)}</h2></div>
+    <div class="who"><div class="id"><h2 class="nm">${esc(c.name)}</h2></div>
       <div class="gain ${top.v > 0 ? '' : 'zero'}"><b>${top.v > 0 ? won(top.v) : '0원'}</b><small>${top.v > 0 ? '혜택' : '혜택 없음'}</small></div></div>
     <p class="why">${line}</p>`;
     if (tags.length) h += `<div class="tags">${tags.join('')}</div>`;
