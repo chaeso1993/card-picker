@@ -45,6 +45,17 @@ function migrate() {
     for (const m of window.DEFAULT_DATA.merchants) if (ids.includes(m.id) && !D.merchants.some(x => x.id === m.id)) D.merchants.push(clone(m));
     D.patchKakaoM = true; added = true;
   }
+  // 추천 대기 화면에 보이는 카드별 한 줄 특징을 한 번 채운다.
+  if (!D.patchTags) {
+    for (const c of D.cards) {
+      const def = window.DEFAULT_DATA.cards.find(x => x.id === c.id);
+      if (!def) continue;
+      if (!c.tag) c.tag = def.tag || '';
+      if (c.opts && def.opts) for (const o of c.opts) { const d = def.opts.find(x => x.id === o.id); if (d && !o.tag) o.tag = d.tag; }
+      const cur = c.opts && c.opts.find(o => o.id === c.optSel); if (cur && cur.tag) c.tag = cur.tag;
+    }
+    D.patchTags = true; added = true;
+  }
   // 카드 이름을 [카드사] 이름 형식으로 바꾼 기본값을 한 번 반영 (직접 바꾼 이름은 유지).
   if (!D.patchNames) {
     const old = { toss: '토스카드', kbank: 'ONE 체크', mcheck: 'M CHECK', lotte: '트래블엔로카', kb: '탄탄대로 올쇼핑', kakao: 'The 체크', woori: 'NU 오하체크' };
@@ -70,13 +81,13 @@ for (const c of D.cards) imgs[c.id] = store.get(IMG(c.id)) || '';
 // 택1 카드: 지금 고른 혜택의 내용(편집·한도 표시 포함)을 선택지에 되돌려 저장한다.
 function syncOpt(c) {
   const o = c.opts && c.opts.find(x => x.id === c.optSel);
-  if (o) { o.rules = clone(c.rules); o.info = clone(c.info || []); o.warn = c.warn || ''; }
+  if (o) { o.rules = clone(c.rules); o.info = clone(c.info || []); o.warn = c.warn || ''; o.tag = c.tag || ''; }
 }
 function pickOpt(c, id) {
   const o = c.opts && c.opts.find(x => x.id === id);
   if (!o || c.optSel === id) return;
   syncOpt(c); c.optSel = id;
-  c.rules = clone(o.rules); c.info = clone(o.info || []); c.warn = o.warn || '';
+  c.rules = clone(o.rules); c.info = clone(o.info || []); c.warn = o.warn || ''; if (o.tag) c.tag = o.tag;
 }
 function save() { if (!store.set(KEY, JSON.stringify(D))) toast('저장 공간이 부족해요'); }
 
@@ -210,7 +221,9 @@ function result() {
 }
 function peek() {
   const cs = D.cards.filter(c => c.purpose === S.p);
-  return `<div class="peek"><div class="stackc">${cs.map(c => `<span style="${face(c)}"></span>`).join('')}</div><p>${S.changed ? '<b>조건이 바뀌었어요</b>아래 추천 보기를 누르면 다시 골라드려요' : `<b>${S.p === 'pub' ? '가족공금' : '개인용돈'} 카드 ${cs.length}장 중에서 골라드려요</b>업종만 고르고 추천 보기를 눌러도 돼요`}</p></div>`;
+  const note = c => expired(c) ? '혜택 기간 종료' : c.met && !c.met.on ? '실적 미달' : '';
+  return `<div class="peek"><p>${S.changed ? '<b>조건이 바뀌었어요</b> 추천 보기를 누르면 다시 골라드려요' : `<b>${S.p === 'pub' ? '가족공금' : '개인용돈'} 카드 ${cs.length}장</b>`}</p>
+  <ul class="deck">${cs.map(c => { const n = note(c); return `<li class="${n ? 'off' : ''}"><span class="mini" style="${face(c)}" role="img" aria-label="${esc(c.name)}"></span><span class="tg">${esc(n || c.tag || (c.rules[0] || {}).label || '')}</span></li>`; }).join('')}</ul></div>`;
 }
 function rec() {
   const seg = (k, opts) => `<div class="seg" style="--n:${opts.length}" role="group">${opts.map(([v, t]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${S[k] === v}">${t}</button>`).join('')}</div>`;
@@ -292,7 +305,7 @@ function editor() {
   }).join('');
   const isNew = !D.cards.some(x => x.id === c.id);
   return `<div class="editbar"><button class="btn" data-act="cancel">취소</button><h1>${isNew ? '카드 추가' : '카드 편집'}</h1><button class="btn primary" data-act="savecard">저장</button></div>
-  ${field('카드 이름', 'name', c.name)}${field('카드사·은행', 'bank', c.bank)}
+  ${field('카드 이름', 'name', c.name)}${field('카드사·은행', 'bank', c.bank)}${field('한 줄 특징 (추천 화면에 표시)', 'tag', c.tag || '', 'text', 'placeholder="예: 온라인 · 해외" maxlength="14"')}
   <div class="grid2">${select('용도', 'purpose', c.purpose, [['pub', '가족공금'], ['own', '개인용돈']])}
   <div class="field"><label for="f-color">카드 색</label><input id="f-color" data-path="color" data-type="str" type="color" value="${esc(cssColor(c.color))}" style="height:48px;padding:4px"></div></div>
   ${check('카드 색이 밝아서 글자를 검게', 'dark', c.dark)}
