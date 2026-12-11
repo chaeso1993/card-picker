@@ -177,3 +177,6 @@ textarea{min-height:90px;resize:vertical}
 .subh span{font-weight:500;color:var(--sub);font-size:12px;border:1px solid var(--subLine);border-radius:99px;padding:0 7px}
 .chips.sub button{background:var(--panel);border:1px solid var(--subLine);min-height:38px;font-size:14px;padding:0 13px}
 .chips.sub button[aria-pressed=true]{background:var(--sel);color:var(--selInk);border-color:var(--sel)}
+.optpick{margin-top:12px}
+.optlb{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+.optpick .seg button{font-size:14px;white-space:normal;line-height:1.25;padding:4px}

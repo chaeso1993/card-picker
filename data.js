@@ -53,9 +53,23 @@ window.DEFAULT_DATA = {
     {
       id: 'kbank', name: '[케이] ONE 체크카드', bank: '케이뱅크', purpose: 'pub', apple: false, color: '#2a2f8f', dark: false,
       intl: true, fee: 1.2, pointValue: 1, until: '2026-12-31', met: null, tier: null, ex: ['bill', 'transit'], warn: '같은 날 같은 가맹점은 첫 결제만 스탬프',
-      info: ['회사 점심 전용으로 추천 (회사에 두고 쓰는 카드)', '369 캐시백 선택 중: 국내 오프라인 1만 원 이상 결제마다 스탬프 1개, 3개마다 1,000원', '같은 날 같은 가맹점은 첫 결제만, 병원·약국 제외, 스탬프는 매월 1일 초기화', '온라인·해외는 혜택 없음. 2026년 12월 31일 종료'],
+      info: ['회사 점심 전용으로 추천 (회사에 두고 쓰는 카드)', '369 캐시백: 국내 오프라인 1만 원 이상 결제마다 스탬프 1개, 3개마다 1,000원', '같은 날 같은 가맹점은 첫 결제만, 병원·약국 제외, 스탬프는 매월 1일 초기화', '온라인·해외는 혜택 없음. 2026년 12월 31일 종료'],
       rules: [
         { id: 'k369', label: '369 캐시백 · 3번째 결제마다 1,000원 (건당 평균 333원)', type: 'flat', value: 333, min: 10000, channel: 'off', region: 'dom', cap: '한도 없음', cats: ['work'] }
+      ],
+      // 3개 프로모션 중 1개 선택. 내 카드에서 바꾸면 rules/info/warn이 바뀐다.
+      optSel: 'k369',
+      opts: [
+        { id: 'all', label: '모두 다 캐시백', warn: '', info: ['모두 다 캐시백: 국내 온라인 1.1%, 오프라인 0.6%', '실적 조건 없음. 2026년 12월 31일 종료'], rules: [
+          { id: 'kbank1', label: '온라인 1.1% 캐시백', type: 'pct', value: 1.1, channel: 'on', region: 'dom', cap: '한도 없음' },
+          { id: 'kbank2', label: '오프라인 0.6% 캐시백', type: 'pct', value: 0.6, channel: 'off', region: 'dom', cap: '한도 없음' }
+        ] },
+        { id: 'here', label: '여기서 더 캐시백', warn: '', info: ['여기서 더 캐시백: 편의점·커피 영역 등에서 5%', '다른 영역과 한도는 아직 확인 전이라 편의점·카페만 계산해요', '2026년 12월 31일 종료'], rules: [
+          { id: 'khere', label: '여기서 더 캐시백 5%', type: 'pct', value: 5, region: 'dom', cap: '한도 확인 필요', cats: ['cvs', 'cafe'] }
+        ] },
+        { id: 'k369', label: '369 캐시백', warn: '같은 날 같은 가맹점은 첫 결제만 스탬프', info: ['회사 점심 전용으로 추천 (회사에 두고 쓰는 카드)', '369 캐시백: 국내 오프라인 1만 원 이상 결제마다 스탬프 1개, 3개마다 1,000원', '같은 날 같은 가맹점은 첫 결제만, 병원·약국 제외, 스탬프는 매월 1일 초기화', '온라인·해외는 혜택 없음. 2026년 12월 31일 종료'], rules: [
+          { id: 'k369', label: '369 캐시백 · 3번째 결제마다 1,000원 (건당 평균 333원)', type: 'flat', value: 333, min: 10000, channel: 'off', region: 'dom', cap: '한도 없음', cats: ['work'] }
+        ] }
       ]
     },
     {

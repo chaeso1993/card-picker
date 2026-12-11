@@ -33,6 +33,12 @@ function migrate() {
     if (r && !(r.cats || []).length && !(r.merchants || []).length) { r.cats = ['work']; c.info = clone(def.info); }
     D.patchWork = true; added = true;
   }
+  // 혜택을 골라 쓰는 카드(택1)에 선택지를 붙인다. 지금 쓰는 혜택 내용은 그대로 둔다.
+  for (const def of window.DEFAULT_DATA.cards) {
+    const c = D.cards.find(x => x.id === def.id);
+    if (!c || !def.opts || c.opts) continue;
+    c.opts = clone(def.opts); c.optSel = def.optSel; syncOpt(c); added = true;
+  }
   // 카드 이름을 [카드사] 이름 형식으로 바꾼 기본값을 한 번 반영 (직접 바꾼 이름은 유지).
   if (!D.patchNames) {
     const old = { toss: '토스카드', kbank: 'ONE 체크', mcheck: 'M CHECK', lotte: '트래블엔로카', kb: '탄탄대로 올쇼핑', kakao: 'The 체크', woori: 'NU 오하체크' };
@@ -55,6 +61,17 @@ function migrate() {
 migrate();
 const imgs = {};
 for (const c of D.cards) imgs[c.id] = store.get(IMG(c.id)) || '';
+// 택1 카드: 지금 고른 혜택의 내용(편집·한도 표시 포함)을 선택지에 되돌려 저장한다.
+function syncOpt(c) {
+  const o = c.opts && c.opts.find(x => x.id === c.optSel);
+  if (o) { o.rules = clone(c.rules); o.info = clone(c.info || []); o.warn = c.warn || ''; }
+}
+function pickOpt(c, id) {
+  const o = c.opts && c.opts.find(x => x.id === id);
+  if (!o || c.optSel === id) return;
+  syncOpt(c); c.optSel = id;
+  c.rules = clone(o.rules); c.info = clone(o.info || []); c.warn = o.warn || '';
+}
 function save() { if (!store.set(KEY, JSON.stringify(D))) toast('저장 공간이 부족해요'); }
 
 /* ---------- 상태 ---------- */
@@ -222,12 +239,13 @@ function cards() {
     const cs = D.cards.filter(c => c.purpose === p);
     return `<div class="grp">${t} · ${cs.length}장</div>` + cs.map(c => {
       const st = c.met ? `<div class="ctl"><span>${esc(c.met.label)} 충족</span><input type="checkbox" class="tog" data-met="${esc(c.id)}" ${c.met.on ? 'checked' : ''} aria-label="${esc(c.name)} 전월실적 충족"></div>` : '';
+      const op = c.opts ? `<div class="optpick"><div class="optlb">사용 중인 혜택</div><div class="seg" style="--n:${c.opts.length}" role="group" aria-label="${esc(c.name)} 혜택 선택">${c.opts.map(o => `<button data-opt="${esc(c.id)}|${esc(o.id)}" aria-pressed="${c.optSel === o.id}">${esc(o.label)}</button>`).join('')}</div></div>` : '';
       const tr = c.tier ? `<div class="ctl"><span>${esc(c.tier.label)}</span><input type="checkbox" class="tog" data-tier="${esc(c.id)}" ${c.tier.on ? 'checked' : ''} aria-label="${esc(c.name)} 상위 구간"></div>` : '';
       const capped = c.rules.filter(r => r.cap && r.cap !== '한도 없음');
       const rl = capped.length ? `<div class="rules">${capped.map(r => `<div class="ctl"><span>${esc(r.label)} <span class="muted">한도 다 씀</span></span><input type="checkbox" class="tog" data-rused="${esc(c.id)}|${esc(r.id)}" ${usedNow(r) ? 'checked' : ''} aria-label="${esc(r.label)} 이번 달 한도 소진"></div>`).join('')}</div>` : '';
       return `<div class="card"><div class="hd"><span class="sw" style="${face(c)}"></span><b>${esc(c.name)}</b><span class="tag">${c.apple ? '애플페이 가능' : '애플페이 불가'}</span></div>
         <ul>${(c.info || []).map(i => `<li>${esc(i)}</li>`).join('')}${expired(c) ? '<li style="color:var(--warn)">혜택 기간이 끝났어요. 편집에서 고쳐주세요</li>' : ''}</ul>
-        ${st}${tr}${rl}
+        ${op}${st}${tr}${rl}
         <div class="ctl"><span class="muted">카드 이미지</span><span class="btns">${imgs[c.id] ? `<button class="btn" data-imgdel="${esc(c.id)}">삭제</button>` : ''}<label class="btn">${imgs[c.id] ? '변경' : '사진 등록'}<input type="file" accept="image/*" data-img="${esc(c.id)}"></label><button class="btn" data-edit="${esc(c.id)}">편집</button></span></div></div>`;
     }).join('');
   };
@@ -353,6 +371,7 @@ document.addEventListener('click', e => {
     else if (a === 'savecard') {
       const c = S.draft;
       if (!c.name.trim()) { toast('카드 이름을 적어주세요'); return; }
+      syncOpt(c);
       const i = D.cards.findIndex(x => x.id === c.id);
       if (i >= 0) D.cards[i] = c; else D.cards.push(c);
       save(); toast('저장했어요'); go('cards');
@@ -373,6 +392,12 @@ document.addEventListener('click', e => {
       if (S.confirm !== 'reset-all') { S.confirm = 'reset-all'; render(); return; }
       D = clone(window.DEFAULT_DATA); save(); S.confirm = ''; toast('기본값으로 되돌렸어요'); render();
     }
+    return;
+  }
+  const opt = t.closest('[data-opt]');
+  if (opt) {
+    const [cid, oid] = opt.dataset.opt.split('|'), c = D.cards.find(x => x.id === cid);
+    if (c && c.optSel !== oid) { pickOpt(c, oid); save(); changed(); toast((c.opts.find(o => o.id === oid) || {}).label + '으로 추천할게요'); render(); }
     return;
   }
   const fav = t.closest('[data-fav]');
