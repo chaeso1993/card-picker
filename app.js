@@ -39,6 +39,12 @@ function migrate() {
     if (!c || !def.opts || c.opts) continue;
     c.opts = clone(def.opts); c.optSel = def.optSel; syncOpt(c); added = true;
   }
+  // 카카오뱅크 혜택팩 가맹점을 한 번 추가 (지운 가맹점을 되살리지 않도록 한 번만).
+  if (!D.patchKakaoM) {
+    const ids = ['mega', 'paik', 'compose', 'mammoth', 'naverplus', 'cwow', 'bclub', 'daiso', 'oliveyoung', 'market', 'gym', 'hospital', 'academy', 'pharmacy', 'kyobo', 'cgv'];
+    for (const m of window.DEFAULT_DATA.merchants) if (ids.includes(m.id) && !D.merchants.some(x => x.id === m.id)) D.merchants.push(clone(m));
+    D.patchKakaoM = true; added = true;
+  }
   // 카드 이름을 [카드사] 이름 형식으로 바꾼 기본값을 한 번 반영 (직접 바꾼 이름은 유지).
   if (!D.patchNames) {
     const old = { toss: '토스카드', kbank: 'ONE 체크', mcheck: 'M CHECK', lotte: '트래블엔로카', kb: '탄탄대로 올쇼핑', kakao: 'The 체크', woori: 'NU 오하체크' };
@@ -397,7 +403,7 @@ document.addEventListener('click', e => {
   const opt = t.closest('[data-opt]');
   if (opt) {
     const [cid, oid] = opt.dataset.opt.split('|'), c = D.cards.find(x => x.id === cid);
-    if (c && c.optSel !== oid) { pickOpt(c, oid); save(); changed(); toast((c.opts.find(o => o.id === oid) || {}).label + '으로 추천할게요'); render(); }
+    if (c && c.optSel !== oid) { pickOpt(c, oid); save(); changed(); toast(`'${(c.opts.find(o => o.id === oid) || {}).label}' 혜택으로 추천할게요`); render(); }
     return;
   }
   const fav = t.closest('[data-fav]');

@@ -37,6 +37,11 @@ window.DEFAULT_DATA = {
     ['appstore', '애플 앱스토어', 'etc'], ['playstore', '구글 플레이스토어', 'etc'],
     ['myreal', '마이리얼트립', 'etc'], ['nol', 'NOL', 'etc'], ['yeogi', '여기어때', 'etc'],
     ['interpark', '인터파크티켓', 'etc'], ['yes24t', 'YES24티켓', 'etc'], ['ticketlink', '티켓링크', 'etc'], ['melont', '멜론티켓', 'etc'],
+    ['mega', '메가커피', 'cafe'], ['paik', '빽다방', 'cafe'], ['compose', '컴포즈커피', 'cafe'], ['mammoth', '매머드커피', 'cafe'],
+    ['naverplus', '네이버플러스 멤버십', 'sub'], ['cwow', '쿠팡와우 멤버십', 'sub'], ['bclub', '배민클럽', 'sub'],
+    ['daiso', '다이소', 'etc'], ['oliveyoung', '올리브영', 'etc'],
+    ['market', '전통시장', 'etc'], ['gym', '헬스장', 'etc'], ['hospital', '병원', 'etc'], ['academy', '학원', 'etc'], ['pharmacy', '약국', 'etc'],
+    ['kyobo', '교보문고', 'etc'], ['cgv', 'CGV', 'etc'],
     ['glasses', '안경점', 'etc'], ['langtest', '어학시험 (TOEIC, OPIc 등)', 'etc']
   ].map(([id, name, cat]) => ({ id, name, cat })),
   cards: [
@@ -104,9 +109,22 @@ window.DEFAULT_DATA = {
     {
       id: 'kakao', name: '[카뱅] The 체크카드', bank: '카카오뱅크', purpose: 'own', apple: true, color: '#f7d80a', dark: true,
       intl: true, fee: 1.2, pointValue: 1, until: '', met: null, tier: null, ex: ['transit'], warn: '',
-      info: ['혜택팩 어디서나: 국내 0.5% 즉시 캐시백', '월 2만 원, 일 1천 원 한도'],
+      info: ['혜택팩 어디서나: 국내 0.5% 즉시 캐시백', '월 2만 원, 일 1천 원 한도', '혜택팩은 하루 한 번 바꿀 수 있고 다음 결제부터 바로 적용'],
       rules: [
         { id: 'kakao1', label: '어디서나 0.5% 캐시백', type: 'pct', value: 0.5, max: 1000, region: 'dom', cap: '월 2만 원, 일 1천 원' }
+      ],
+      // 혜택팩 3개 중 1개 선택 (하루 한 번 변경 가능).
+      optSel: 'any',
+      opts: [
+        { id: 'any', label: '어디서나', warn: '', info: ['혜택팩 어디서나: 국내 0.5% 즉시 캐시백', '월 2만 원, 일 1천 원 한도', '혜택팩은 하루 한 번 바꿀 수 있고 다음 결제부터 바로 적용'], rules: [
+          { id: 'kakao1', label: '어디서나 0.5% 캐시백', type: 'pct', value: 0.5, max: 1000, region: 'dom', cap: '월 2만 원, 일 1천 원' }
+        ] },
+        { id: 'thrift', label: '알뜰하게', warn: '', info: ['혜택팩 알뜰하게: 가성비 브랜드 5%', 'GS25, 메가커피·빽다방·컴포즈·매머드, 네이버플러스·쿠팡와우·배민클럽, 다이소·올리브영', '한도는 확인 전이에요', '혜택팩은 하루 한 번 바꿀 수 있고 다음 결제부터 바로 적용'], rules: [
+          { id: 'kakao2', label: '알뜰하게 가성비 브랜드 5%', type: 'pct', value: 5, region: 'dom', cap: '한도 확인 필요', merchants: ['gs25', 'mega', 'paik', 'compose', 'mammoth', 'naverplus', 'cwow', 'bclub', 'daiso', 'oliveyoung'] }
+        ] },
+        { id: 'tax', label: '연말정산', warn: '', info: ['혜택팩 연말정산: 소득·세액공제 업종 5% (2027년 6월 30일까지)', '전통시장, 안경점, 헬스장, 병원, 학원, 약국, 교보문고, CGV', '한도는 확인 전이에요', '혜택팩은 하루 한 번 바꿀 수 있고 다음 결제부터 바로 적용'], rules: [
+          { id: 'kakao3', label: '연말정산 소득·세액공제 업종 5%', type: 'pct', value: 5, region: 'dom', cap: '한도 확인 필요', merchants: ['market', 'glasses', 'gym', 'hospital', 'academy', 'pharmacy', 'kyobo', 'cgv'] }
+        ] }
       ]
     },
     {
