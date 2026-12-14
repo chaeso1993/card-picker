@@ -56,6 +56,15 @@ function migrate() {
     }
     D.patchTags = true; added = true;
   }
+  // 토스의 기부 캐시백은 쓰지 않으니 선택지에서 뺀다.
+  if (!D.patchNoDonate) {
+    const t = D.cards.find(x => x.id === 'toss');
+    if (t && t.opts) {
+      if (t.optSel === 'donate') pickOpt(t, 'online');
+      t.opts = t.opts.filter(o => o.id !== 'donate');
+    }
+    D.patchNoDonate = true; added = true;
+  }
   // 카드 이름을 [카드사] 이름 형식으로 바꾼 기본값을 한 번 반영 (직접 바꾼 이름은 유지).
   if (!D.patchNames) {
     const old = { toss: '토스카드', kbank: 'ONE 체크', mcheck: 'M CHECK', lotte: '트래블엔로카', kb: '탄탄대로 올쇼핑', kakao: 'The 체크', woori: 'NU 오하체크' };
