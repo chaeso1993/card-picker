@@ -48,11 +48,25 @@ window.DEFAULT_DATA = {
     {
       id: 'toss', name: '[토스] 체크카드', bank: '토스뱅크 체크', tag: '온라인 · 해외', purpose: 'pub', apple: true, color: '#1b64f2', dark: false,
       intl: true, fee: 0, pointValue: 1, until: '', met: null, tier: null, ex: [], warn: '',
-      info: ['온라인 지정 가맹점 1만 원 이상 결제 시 건당 500원', '해외 결제 수수료 무료 (토스뱅크 외화통장)'],
+      info: ['온라인 캐시백 선택 중: 온라인 지정 가맹점 1만 원 이상 결제 시 건당 500원', '해외 결제 수수료 무료 (토스뱅크 외화통장)'],
       rules: [
         { id: 'toss1', label: '지정 가맹점 건당 500원', type: 'flat', value: 500, min: 10000, channel: 'on', region: 'dom', cap: '영역별 월 2,000원',
           merchants: ['coupang', 'musinsa', 'kurly', 'ohou', 'kream', 'ably', 'zigzag', 'baemin', 'ceats', 'yogiyo', 'webtoon', 'series', 'ridi', 'millie', 'riot', 'nexon', 'netmarble', 'appstore', 'playstore', 'netflix', 'disney', 'wavve', 'youtube', 'myreal', 'nol', 'yeogi'] },
         { id: 'toss2', label: '네이버페이 건당 500원', type: 'flat', value: 500, min: 10000, channel: 'on', region: 'dom', cap: '영역별 월 2,000원', pays: ['naver'] }
+      ],
+      // 혜택 1개 선택 (온라인 / 오프라인 / 어디서나 / 기부).
+      optSel: 'online',
+      opts: [
+        { id: 'online', tag: '온라인 · 해외', label: '온라인', warn: '', info: ['온라인 캐시백: 온라인 지정 가맹점 1만 원 이상 결제 시 건당 500원', '해외 결제 수수료 무료 (토스뱅크 외화통장)'], rules: [
+        { id: 'toss1', label: '지정 가맹점 건당 500원', type: 'flat', value: 500, min: 10000, channel: 'on', region: 'dom', cap: '영역별 월 2,000원',
+          merchants: ['coupang', 'musinsa', 'kurly', 'ohou', 'kream', 'ably', 'zigzag', 'baemin', 'ceats', 'yogiyo', 'webtoon', 'series', 'ridi', 'millie', 'riot', 'nexon', 'netmarble', 'appstore', 'playstore', 'netflix', 'disney', 'wavve', 'youtube', 'myreal', 'nol', 'yeogi'] },
+        { id: 'toss2', label: '네이버페이 건당 500원', type: 'flat', value: 500, min: 10000, channel: 'on', region: 'dom', cap: '영역별 월 2,000원', pays: ['naver'] }
+        ] },
+        { id: 'offline', tag: '편의점·교통', label: '오프라인', warn: '', info: ['오프라인 캐시백: 편의점, 대중교통에서 캐시백', '캐시백 금액과 한도는 아직 확인 전이라 계산에 넣지 않았어요', '해외 결제 수수료 무료 (토스뱅크 외화통장)'], rules: [] },
+        { id: 'any', tag: '어디서나 0.3%', label: '어디서나', warn: '', info: ['어디서나 캐시백: 한도 없이 0.3%', '해외 결제 수수료 무료 (토스뱅크 외화통장)'], rules: [
+          { id: 'toss3', label: '어디서나 0.3% 캐시백', type: 'pct', value: 0.3, region: 'dom', cap: '한도 없음' }
+        ] },
+        { id: 'donate', tag: '기부', label: '기부', warn: '', info: ['기부 캐시백: 캐시백 대신 기부라 추천 계산은 0원', '해외 결제 수수료 무료 (토스뱅크 외화통장)'], rules: [] }
       ]
     },
     {
