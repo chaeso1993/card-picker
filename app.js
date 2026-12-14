@@ -65,6 +65,18 @@ function migrate() {
     }
     D.patchNoDonate = true; added = true;
   }
+  // 토스 오프라인 캐시백: 새 가맹점과 혜택 내용을 한 번 반영한다.
+  if (!D.patchTossOff) {
+    const ids = ['twosome', 'mcd', 'bk', 'lotteria', 'saladie', 'gsfresh', 'lottedept', 'ssgdept', 'hddept', 'ypbooks', 'aladin', 'photoism', 'photogray', 'monomansion', 'harufilm', 'photosig', 'life4cut', 'dontlookup', 'lottecinema', 'megabox', 'mega', 'compose', 'paik', 'daiso', 'kyobo', 'cgv'];
+    for (const m of window.DEFAULT_DATA.merchants) if (ids.includes(m.id) && !D.merchants.some(x => x.id === m.id)) D.merchants.push(clone(m));
+    const t = D.cards.find(x => x.id === 'toss'), def = window.DEFAULT_DATA.cards.find(x => x.id === 'toss');
+    const o = t && t.opts && t.opts.find(x => x.id === 'offline'), d = def.opts.find(x => x.id === 'offline');
+    if (o && !o.rules.length) {
+      if (t.optSel === 'offline') { t.optSel = ''; Object.assign(o, clone(d)); pickOpt(t, 'offline'); }
+      else Object.assign(o, clone(d));
+    }
+    D.patchTossOff = true; added = true;
+  }
   // 카드 이름을 [카드사] 이름 형식으로 바꾼 기본값을 한 번 반영 (직접 바꾼 이름은 유지).
   if (!D.patchNames) {
     const old = { toss: '토스카드', kbank: 'ONE 체크', mcheck: 'M CHECK', lotte: '트래블엔로카', kb: '탄탄대로 올쇼핑', kakao: 'The 체크', woori: 'NU 오하체크' };
@@ -222,7 +234,7 @@ function result() {
     }
   } else h += '<p class="why">조건에 맞는 카드가 없어요. 결제수단이나 국내/해외 선택을 바꿔보세요.</p>';
   if (ok.length > 1) h += '<div class="runners">' + ok.slice(1).map((x, i) => {
-    const sub = x.notes[0] || (x.r ? x.r.label : (x.feeAmt ? '해외 수수료 ' + won(x.feeAmt) : '해당 혜택 없음'));
+    const sub = x.notes[0] || (x.r && x.v > 0 ? x.r.label : x.r ? '이 금액엔 혜택 없음' : (x.feeAmt ? '해외 수수료 ' + won(x.feeAmt) : '해당 혜택 없음'));
     return `<div class="row">${rnd(i + 2, x.c)}<span class="sw" style="${face(x.c)}"></span><div class="t"><div><span class="vh">${i + 2}위 </span>${esc(x.c.name)}</div><div>${esc(sub)}</div></div><span class="v ${x.v <= 0 ? 'neg' : ''}">${x.v > 0 ? won(x.v) : x.v < 0 ? '−' + won(-x.v) : '0원'}</span></div>`;
   }).join('') + '</div>';
   if (out.length) h += `<details><summary>추천에서 제외된 카드 ${out.length}장</summary>${out.map(x => `<div class="ex"><span>${esc(x.c.name)}</span><span>${esc(x.out)}</span></div>`).join('')}</details>`;

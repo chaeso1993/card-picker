@@ -42,6 +42,11 @@ window.DEFAULT_DATA = {
     ['daiso', '다이소', 'etc'], ['oliveyoung', '올리브영', 'etc'],
     ['market', '전통시장', 'etc'], ['gym', '헬스장', 'etc'], ['hospital', '병원', 'etc'], ['academy', '학원', 'etc'], ['pharmacy', '약국', 'etc'],
     ['kyobo', '교보문고', 'etc'], ['cgv', 'CGV', 'etc'],
+    ['twosome', '투썸플레이스', 'cafe'], ['mcd', '맥도날드', 'food'], ['bk', '버거킹', 'food'], ['lotteria', '롯데리아', 'food'],
+    ['saladie', '샐러디', 'food'], ['gsfresh', 'GS더프레시', 'mart'], ['lottedept', '롯데백화점', 'etc'], ['ssgdept', '신세계백화점', 'etc'],
+    ['hddept', '현대백화점', 'etc'], ['ypbooks', '영풍문고', 'etc'], ['aladin', '알라딘', 'etc'], ['photoism', '포토이즘', 'etc'],
+    ['photogray', '포토그레이', 'etc'], ['monomansion', '모노맨션', 'etc'], ['harufilm', '하루필름', 'etc'], ['photosig', '포토시그니처', 'etc'],
+    ['life4cut', '인생네컷', 'etc'], ['dontlookup', '돈룩업', 'etc'], ['lottecinema', '롯데시네마', 'etc'], ['megabox', '메가박스', 'etc'],
     ['glasses', '안경점', 'etc'], ['langtest', '어학시험 (TOEIC, OPIc 등)', 'etc']
   ].map(([id, name, cat]) => ({ id, name, cat })),
   cards: [
@@ -62,7 +67,11 @@ window.DEFAULT_DATA = {
           merchants: ['coupang', 'musinsa', 'kurly', 'ohou', 'kream', 'ably', 'zigzag', 'baemin', 'ceats', 'yogiyo', 'webtoon', 'series', 'ridi', 'millie', 'riot', 'nexon', 'netmarble', 'appstore', 'playstore', 'netflix', 'disney', 'wavve', 'youtube', 'myreal', 'nol', 'yeogi'] },
         { id: 'toss2', label: '네이버페이 건당 500원', type: 'flat', value: 500, min: 10000, channel: 'on', region: 'dom', cap: '영역별 월 2,000원', pays: ['naver'] }
         ] },
-        { id: 'offline', tag: '편의점·교통', label: '오프라인', warn: '', info: ['오프라인 캐시백: 편의점, 대중교통에서 캐시백', '캐시백 금액과 한도는 아직 확인 전이라 계산에 넣지 않았어요', '해외 결제 수수료 무료 (토스뱅크 외화통장)'], rules: [] },
+        { id: 'offline', tag: '편의점·카페 500원', label: '오프라인', warn: '', info: ['오프라인 캐시백: 7개 영역에서 1만 원 이상 500원, 3천~1만 원 100원', '편의점(GS25·CU), 대중교통(금액 제한 없음), 음식·음료, 마트·백화점, 서점, 즉석사진, 영화관', '매일 1회, 월 10회까지 (최대 월 5,000원)', '해외 결제 수수료 무료 (토스뱅크 외화통장)'], rules: [
+          { id: 'toss4', label: '7개 영역 1만 원 이상 500원', type: 'flat', value: 500, min: 10000, region: 'dom', cap: '매일 1회, 월 10회까지', merchants: ['cu', 'gs25', 'sbux', 'twosome', 'mega', 'compose', 'paik', 'mcd', 'bk', 'lotteria', 'saladie', 'daiso', 'emart', 'gsfresh', 'lmart', 'lottedept', 'ssgdept', 'hddept', 'kyobo', 'ypbooks', 'aladin', 'photoism', 'photogray', 'monomansion', 'harufilm', 'photosig', 'life4cut', 'dontlookup', 'cgv', 'lottecinema', 'megabox'], cats: ['transit'] },
+          { id: 'toss5', label: '7개 영역 3천~1만 원 100원', type: 'flat', value: 100, min: 3000, region: 'dom', cap: '매일 1회, 월 10회까지', merchants: ['cu', 'gs25', 'sbux', 'twosome', 'mega', 'compose', 'paik', 'mcd', 'bk', 'lotteria', 'saladie', 'daiso', 'emart', 'gsfresh', 'lmart', 'lottedept', 'ssgdept', 'hddept', 'kyobo', 'ypbooks', 'aladin', 'photoism', 'photogray', 'monomansion', 'harufilm', 'photosig', 'life4cut', 'dontlookup', 'cgv', 'lottecinema', 'megabox'] },
+          { id: 'toss6', label: '대중교통 100원', type: 'flat', value: 100, region: 'dom', cap: '매일 1회, 월 10회까지', cats: ['transit'] }
+        ] },
         { id: 'any', tag: '어디서나 0.3%', label: '어디서나', warn: '', info: ['어디서나 캐시백: 한도 없이 0.3%', '해외 결제 수수료 무료 (토스뱅크 외화통장)'], rules: [
           { id: 'toss3', label: '어디서나 0.3% 캐시백', type: 'pct', value: 0.3, region: 'dom', cap: '한도 없음' }
         ] }
