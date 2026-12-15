@@ -246,6 +246,14 @@ function peek() {
   return `<div class="peek"><p>${S.changed ? '<b>조건이 바뀌었어요</b> 추천 보기를 누르면 다시 골라드려요' : `<b>${S.p === 'pub' ? '가족공금' : '개인용돈'} 카드 ${cs.length}장</b>`}</p>
   <ul class="deck">${cs.map(c => { const n = note(c); return `<li class="${n ? 'off' : ''}"><span class="mini" style="${face(c)}" role="img" aria-label="${esc(c.name)}"></span><span class="tg">${esc(n || c.tag || (c.rules[0] || {}).label || '')}</span></li>`; }).join('')}</ul></div>`;
 }
+// 검색 결과·업종 칩만 다시 그린다. 검색창은 그대로 두어야 한글 조합(iOS 키보드)이 깨지지 않는다.
+function qres() {
+  const q = S.q.trim().toLowerCase();
+  const shown = D.cats.filter(c => !c.hidden);
+  const found = q ? D.merchants.filter(x => x.name.toLowerCase().includes(q)) : D.merchants.filter(x => x.cat === S.c);
+  return `${q ? '' : `<div class="grid3">${shown.map(c => `<button data-k="c" data-v="${esc(c.id)}" aria-pressed="${S.c === c.id}">${esc(c.name)}</button>`).join('')}</div>`}
+      ${q || (S.c && found.length) ? `<div class="subpick"><div class="subh">${q ? '검색 결과' : esc(catName(S.c)) + ' 가맹점'} <span>선택</span></div><div class="chips sub">${found.map(x => `<button data-k="m" data-v="${esc(x.id)}" aria-pressed="${S.m === x.id}">${esc(x.name)}</button>`).join('') || '<span class="tag">검색 결과가 없어요. 업종만 골라도 돼요</span>'}</div></div>` : ''}`;
+}
 function rec() {
   const seg = (k, opts) => `<div class="seg" style="--n:${opts.length}" role="group">${opts.map(([v, t]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${S[k] === v}">${t}</button>`).join('')}</div>`;
   const pays = PAYS.filter(([v]) => S.ch === 'on' || v !== 'naver');
@@ -266,8 +274,7 @@ function rec() {
       ${S.more ? `<div class="morebox">${seg('ch', [['off', '오프라인'], ['on', '온라인']])}${seg('reg', [['dom', '국내'], ['ovs', '해외']])}${seg('pay', pays)}</div>` : ''}</div>
     <div class="stop xfer ${S.c ? 'done' : ''}"><label class="lb" for="qs">업종 또는 가맹점${place ? ` <span class="val">${esc(place)}</span>` : ''}</label>
       <input id="qs" class="search" type="search" placeholder="가맹점 검색 (예: 쿠팡, CU)" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search">
-      ${q ? '' : `<div class="grid3">${shown.map(c => `<button data-k="c" data-v="${esc(c.id)}" aria-pressed="${S.c === c.id}">${esc(c.name)}</button>`).join('')}</div>`}
-      ${q || (S.c && found.length) ? `<div class="subpick"><div class="subh">${q ? '검색 결과' : esc(catName(S.c)) + ' 가맹점'} <span>선택</span></div><div class="chips sub">${found.map(x => `<button data-k="m" data-v="${esc(x.id)}" aria-pressed="${S.m === x.id}">${esc(x.name)}</button>`).join('') || '<span class="tag">검색 결과가 없어요. 업종만 골라도 돼요</span>'}</div></div>` : ''}</div>
+      <div id="qres">${qres()}</div></div>
     <div class="stop ${S.amt ? 'done' : ''}"><label class="lb" for="amt">금액 <span class="opt">선택 · 비우면 1만 원 기준</span></label><div class="amtbox"><input id="amt" inputmode="numeric" value="${S.amt ? S.amt.toLocaleString('ko-KR') : ''}" placeholder="0" autocomplete="off"><span>원</span></div>
       <div class="chips quick">${[5000, 10000, 30000, 50000, 100000].map(v => `<button data-k="amt" data-v="${v}" aria-pressed="${S.amt === v}">${v >= 10000 ? v / 10000 + '만' : v / 1000 + '천'}</button>`).join('')}</div></div>
   </section>`;
@@ -511,17 +518,15 @@ function applyField(t) {
   setPath(c, p, v);
 }
 
-scr.addEventListener('compositionend', e => { if (e.target.id === 'qs') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
 scr.addEventListener('input', e => {
   const t = e.target;
-  if (e.isComposing) return;
   if (t.id === 'amt') {
     S.amt = +t.value.replace(/[^0-9]/g, '');
     changed(); render();
     const i = document.getElementById('amt'); i.focus(); i.setSelectionRange(i.value.length, i.value.length);
   } else if (t.id === 'qs') {
-    S.q = t.value; render();
-    const i = document.getElementById('qs'); i.focus(); i.setSelectionRange(i.value.length, i.value.length);
+    S.q = t.value;
+    const box = document.getElementById('qres'); if (box) box.innerHTML = qres();
   } else if (t.dataset.path && S.tab === 'edit' && t.dataset.type !== 'bool' && t.tagName !== 'SELECT') {
     applyField(t);
   }
