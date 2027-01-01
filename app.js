@@ -77,6 +77,19 @@ function migrate() {
     }
     D.patchTossOff = true; added = true;
   }
+  // 케이뱅크 369를 회사 점심 전용에서 풀어, 금액에 따라 어디서나 추천되게 한다.
+  if (!D.patchK369Free) {
+    const c = D.cards.find(x => x.id === 'kbank'), def = window.DEFAULT_DATA.cards.find(x => x.id === 'kbank');
+    const d369 = def.opts.find(o => o.id === 'k369');
+    const free = list => (list || []).forEach(r => { if (r.id === 'k369' && (r.cats || []).join() === 'work') delete r.cats; });
+    const fixInfo = info => (info || []).map(l => l === '회사 점심 전용으로 추천 (회사에 두고 쓰는 카드)' ? d369.info[0] : l);
+    if (c) {
+      free(c.rules); const o = c.opts && c.opts.find(x => x.id === 'k369');
+      if (o) { free(o.rules); o.info = fixInfo(o.info); if (o.tag === '회사 점심') o.tag = d369.tag; }
+      if (c.optSel === 'k369' || !c.opts) { c.info = fixInfo(c.info); if (c.tag === '회사 점심') c.tag = d369.tag; }
+    }
+    D.patchK369Free = true; added = true;
+  }
   // 카드 이름을 [카드사] 이름 형식으로 바꾼 기본값을 한 번 반영 (직접 바꾼 이름은 유지).
   if (!D.patchNames) {
     const old = { toss: '토스카드', kbank: 'ONE 체크', mcheck: 'M CHECK', lotte: '트래블엔로카', kb: '탄탄대로 올쇼핑', kakao: 'The 체크', woori: 'NU 오하체크' };
