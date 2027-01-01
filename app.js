@@ -90,6 +90,15 @@ function migrate() {
     }
     D.patchK369Free = true; added = true;
   }
+  // 케이뱅크 혜택 기간 연장(2027-02-28)에 맞춰 설명 문구의 종료일을 고친다. 계산은 종료일 필드만 본다.
+  if (!D.patchKbankDate) {
+    const c = D.cards.find(x => x.id === 'kbank');
+    if (c && c.until === '2027-02-28') {
+      const fix = l => (l || []).map(t => t.replace('2026년 12월 31일 종료', '2027년 2월 28일 종료'));
+      c.info = fix(c.info); (c.opts || []).forEach(o => { o.info = fix(o.info); });
+    }
+    D.patchKbankDate = true; added = true;
+  }
   // 카드 이름을 [카드사] 이름 형식으로 바꾼 기본값을 한 번 반영 (직접 바꾼 이름은 유지).
   if (!D.patchNames) {
     const old = { toss: '토스카드', kbank: 'ONE 체크', mcheck: 'M CHECK', lotte: '트래블엔로카', kb: '탄탄대로 올쇼핑', kakao: 'The 체크', woori: 'NU 오하체크' };
